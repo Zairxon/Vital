@@ -113,7 +113,8 @@ export default function SortableList({ items, onReorder, children, className, ha
           style={styleOf(item, i)}
           onPointerDownCapture={() => { suppressClick.current = false; }}
           onPointerDown={(e) => down(e, i)}
-          onContextMenu={(e) => e.preventDefault()}
+          // В поле ввода долгое нажатие оставляем системе: там «Вставить» и «Копировать».
+          onContextMenu={(e) => { if (!e.target.closest('input, textarea')) e.preventDefault(); }}
           onClickCapture={(e) => {
             // Отпустили после перетаскивания — это не нажатие на документ.
             if (suppressClick.current) { e.preventDefault(); e.stopPropagation(); suppressClick.current = false; }

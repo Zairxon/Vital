@@ -577,3 +577,4 @@
 .viewer-note .sortable-item.is-dragged .note-line { background: #4a4a4a; }
 .sortable-item.is-dragged .note-row input { border-color: var(--accent); }
 .note-grip { flex-shrink: 0; padding: 10px 6px; font-size: 20px; line-height: 1; color: var(--text-hint); cursor: grab; touch-action: none; }
+.sortable-item input, .sortable-item textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
