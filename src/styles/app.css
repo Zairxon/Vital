@@ -573,3 +573,7 @@
 .sort-hint { font-size: var(--text-xs); color: var(--text-hint); padding: 0 0 var(--space-3); }
 .group-rename { display: inline-flex; padding: 6px 10px; margin: -6px 0; color: var(--text-hint); }
 .group-rename:active { color: var(--accent); }
+.sortable-item.is-dragged .note-line { box-shadow: var(--shadow-lg); outline: 1.5px solid var(--accent); }
+.viewer-note .sortable-item.is-dragged .note-line { background: #4a4a4a; }
+.sortable-item.is-dragged .note-row input { border-color: var(--accent); }
+.note-grip { flex-shrink: 0; padding: 10px 6px; font-size: 20px; line-height: 1; color: var(--text-hint); cursor: grab; touch-action: none; }

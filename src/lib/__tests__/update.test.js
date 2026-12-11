@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { isNewer, checkForUpdate } from '../update.js';
 
@@ -12,13 +13,24 @@ describe('isNewer', () => {
 });
 
 describe('checkForUpdate', () => {
-  it('отдаёт версию и ссылку на APK, если релиз новее', async () => {
-    const f = fakeFetch({ tag_name: 'v1.7.0', html_url: 'h', assets: [{ name: 'vital-1.7.0.apk', browser_download_url: 'apk' }] });
+  it('отдаёт версию и ссылку на APK, если вышла новее', async () => {
+    const f = fakeFetch({ version: '1.7.0', url: 'apk' });
     expect(await checkForUpdate('1.6.0', f)).toEqual({ version: '1.7.0', url: 'apk' });
   });
-  it('null, если версия та же, ошибка или нет сети', async () => {
-    expect(await checkForUpdate('1.7.0', fakeFetch({ tag_name: 'v1.7.0' }))).toBeNull();
-    expect(await checkForUpdate('1.0.0', fakeFetch({}, false))).toBeNull();
-    expect(await checkForUpdate('1.0.0', async () => { throw new Error('offline'); })).toBeNull();
+  it('null, если версия та же', async () => {
+    expect(await checkForUpdate('1.7.0', fakeFetch({ version: '1.7.0', url: 'apk' }))).toBeNull();
+  });
+  it('отказ сервера и отсутствие сети не выдаются за «последняя версия»', async () => {
+    expect(await checkForUpdate('1.0.0', fakeFetch({}, false))).toEqual({ failed: true });
+    expect(await checkForUpdate('1.0.0', async () => { throw new Error('offline'); })).toEqual({ failed: true });
+  });
+});
+
+describe('version.json', () => {
+  it('совпадает с версией в package.json', () => {
+    const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+    const published = read('../../../version.json');
+    expect(published.version).toBe(read('../../../package.json').version);
+    expect(published.url).toContain(`v${published.version}/vital-${published.version}.apk`);
   });
 });

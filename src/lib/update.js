@@ -1,4 +1,4 @@
-import { APP_VERSION, RELEASES_API } from './version.js';
+import { APP_VERSION, VERSION_URL } from './version.js';
 
 /** «v1.5.0» / «1.5.0» → [1, 5, 0]. */
 function parts(v) {
@@ -17,20 +17,17 @@ export function isNewer(a, b) {
 }
 
 /**
- * Спрашивает у GitHub последний релиз. Возвращает { version, url }, если он
- * новее установленной версии, иначе null. Без сети или при ошибке — null:
- * приложение работает офлайн и не должно из-за этого ругаться.
+ * Читает version.json. Возвращает { version, url }, если вышла версия новее,
+ * null — если стоит последняя, { failed: true } — если проверить не удалось.
  */
 export async function checkForUpdate(current = APP_VERSION, fetchFn = fetch) {
   try {
-    const res = await fetchFn(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) return null;
-    const rel = await res.json();
-    const version = String(rel.tag_name || '').replace(/^v/i, '');
-    if (!version || !isNewer(version, current)) return null;
-    const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
-    return { version, url: apk?.browser_download_url || rel.html_url };
+    const res = await fetchFn(`${VERSION_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return { failed: true };
+    const { version, url } = await res.json();
+    if (!version || !url) return { failed: true };
+    return isNewer(version, current) ? { version, url } : null;
   } catch {
-    return null;
+    return { failed: true };
   }
 }

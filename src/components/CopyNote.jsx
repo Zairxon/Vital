@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useI18n } from '../lib/i18n.jsx';
+import SortableList from './SortableList.jsx';
 import { copyText, noteLines, noteValue } from '../lib/clipboard.js';
 
 /**
  * Заметки документа: каждая отдельной строкой, нажатие копирует её целиком
- * (или только значение после «Название: »).
+ * (или только значение после «Название: »). С onReorder заметку можно
+ * удержать и перетащить на другое место.
  */
-export default function CopyNotes({ note, className = '' }) {
+export default function CopyNotes({ note, className = '', onReorder }) {
   const { t } = useI18n();
   const [done, setDone] = useState(null);
   const lines = noteLines(note);
@@ -20,16 +22,27 @@ export default function CopyNotes({ note, className = '' }) {
     }
   }
 
-  return (
-    <div className={`note-list ${className}`}>
-      {lines.map((line, i) => (
-        <div key={i} className="note-line" role="button" tabIndex={0}
-          onClick={(e) => copy(e, i, line)}
-          onKeyDown={(e) => { if (e.key === 'Enter') copy(e, i, line); }}>
-          <span className="note-text">{line}</span>
-          {done === i && <span className="note-done">{t('copied')}</span>}
-        </div>
-      ))}
+  const row = ({ line, i }) => (
+    <div className="note-line" role="button" tabIndex={0}
+      onClick={(e) => copy(e, i, line)}
+      onKeyDown={(e) => { if (e.key === 'Enter') copy(e, i, line); }}>
+      <span className="note-text">{line}</span>
+      {done === i && <span className="note-done">{t('copied')}</span>}
     </div>
+  );
+  const items = lines.map((line, i) => ({ id: String(i), line, i }));
+
+  if (!onReorder) {
+    return <div className={`note-list ${className}`}>{items.map((x) => <div key={x.id}>{row(x)}</div>)}</div>;
+  }
+  return (
+    <SortableList
+      nested
+      className={`note-list ${className}`}
+      items={items}
+      onReorder={(ids) => { setDone(null); onReorder(ids.map((id) => lines[Number(id)]).join('\n')); }}
+    >
+      {row}
+    </SortableList>
   );
 }

@@ -23,7 +23,7 @@ export default function Settings() {
   const navigate = useNavigate();
   const { reload } = useDb();
   const { t, lang, setLang } = useI18n();
-  const { update, checking, recheck } = useUpdate();
+  const { update, failed, checking, recheck } = useUpdate();
   const [pickingLang, setPickingLang] = useState(false);
   const [checkedOnce, setCheckedOnce] = useState(false);
 
@@ -185,7 +185,7 @@ export default function Settings() {
             <span className="settings-row-label">{checking ? t('checking') : t('checkUpdate')}</span>
           </button>
           {checkedOnce && !checking && !update && (
-            <div className="settings-row"><span className="settings-row-hint">{t('upToDate')}</span></div>
+            <div className="settings-row"><span className="settings-row-hint">{failed ? t('checkFailed') : t('upToDate')}</span></div>
           )}
         </div>
 

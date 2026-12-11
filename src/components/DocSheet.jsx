@@ -6,6 +6,7 @@ import DatePicker, { formatIsoDate } from './DatePicker.jsx';
 import { saveBlob, deleteBlobs, extFor, formatBytes } from '../lib/files.js';
 import { makeThumbnail } from '../lib/image.js';
 import { allTypes } from '../lib/model.js';
+import SortableList from './SortableList.jsx';
 import { isKeyFile } from '../lib/openers.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 
@@ -215,19 +216,26 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       <div className="field">
         <label htmlFor="doc-note-0">Заметки</label>
-        {notes.map((n, i) => (
-          <div key={i} className="note-row">
-            <input id={`doc-note-${i}`} value={n}
-              placeholder={i === 0 ? 'Например: ЖШШИР: 12345678901234' : 'Например: Адрес: г. Ташкент, ул. Навои, 12'}
-              onChange={(e) => setNotes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} />
-            {(notes.length > 1 || n) && (
-              <button type="button" className="icon-btn" aria-label="Убрать заметку"
-                onClick={() => setNotes((prev) => (prev.length > 1 ? prev.filter((_, j) => j !== i) : ['']))}>
-                <Icon name="close" size={18} />
-              </button>
-            )}
-          </div>
-        ))}
+        <SortableList
+          handle=".note-grip"
+          items={notes.map((text, i) => ({ id: String(i), text, i }))}
+          onReorder={(ids) => setNotes((prev) => ids.map((id) => prev[Number(id)]))}
+        >
+          {({ text: n, i }) => (
+            <div className="note-row">
+              {notes.length > 1 && <span className="note-grip" aria-hidden="true">⠿</span>}
+              <input id={`doc-note-${i}`} value={n}
+                placeholder={i === 0 ? 'Например: ЖШШИР: 12345678901234' : 'Например: Адрес: г. Ташкент, ул. Навои, 12'}
+                onChange={(e) => setNotes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} />
+              {(notes.length > 1 || n) && (
+                <button type="button" className="icon-btn" aria-label="Убрать заметку"
+                  onClick={() => setNotes((prev) => (prev.length > 1 ? prev.filter((_, j) => j !== i) : ['']))}>
+                  <Icon name="close" size={18} />
+                </button>
+              )}
+            </div>
+          )}
+        </SortableList>
         <button type="button" className="btn btn-ghost btn-block"
           onClick={() => setNotes((prev) => [...prev, ''])}>
           <Icon name="plus" size={16} />

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 const HOLD_MS = 350;   // столько держать палец, чтобы «захватить» карточку
 const SLOP_PX = 8;     // сдвиг до захвата — значит, пользователь просто листает
 const EDGE_PX = 90;    // у края экрана список прокручивается сам
-const GAP_PX = 8;
 
 /** Ближайший прокручиваемый предок — его двигаем при перетаскивании к краю. */
 function scrollerOf(el) {
@@ -17,7 +16,7 @@ function scrollerOf(el) {
  * Список, порядок которого меняется перетаскиванием: удержать карточку и
  * тянуть вверх или вниз. children получает элемент списка и рисует карточку.
  */
-export default function SortableList({ items, onReorder, children }) {
+export default function SortableList({ items, onReorder, children, className, handle, nested = false }) {
   const [drag, setDrag] = useState(null); // { id, from, to, dy, height }
   const rootRef = useRef(null);
   const state = useRef(null);             // всё, что меняется чаще, чем рендер
@@ -40,12 +39,15 @@ export default function SortableList({ items, onReorder, children }) {
 
   function down(e, index) {
     if (items.length < 2 || e.button > 0) return;
+    if (handle && !e.target.closest(handle)) return;
+    // Вложенный список (заметки в карточке): внешний не должен схватить карточку.
+    if (nested) e.stopPropagation();
     stop();
-    suppressClick.current = false;
 
     const nodes = [...rootRef.current.children];
     const rects = nodes.map((n) => n.getBoundingClientRect());
     const scroller = scrollerOf(rootRef.current);
+    const gap = rects[1].top - rects[0].bottom;
     const s = { startX: e.clientX, startY: e.clientY, y: e.clientY, active: false, to: index, startScroll: scroller.scrollTop };
 
     const update = () => {
@@ -56,7 +58,7 @@ export default function SortableList({ items, onReorder, children }) {
         if (i !== index && middle > r.top + r.height / 2) to += 1;
       });
       s.to = to;
-      setDrag({ id: items[index].id, from: index, to, dy, height: rects[index].height + GAP_PX });
+      setDrag({ id: items[index].id, from: index, to, dy, height: rects[index].height + gap });
     };
 
     s.timer = setTimeout(() => {
@@ -103,12 +105,13 @@ export default function SortableList({ items, onReorder, children }) {
   }
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={className}>
       {items.map((item, i) => (
         <div
           key={item.id}
           className={`sortable-item ${drag?.id === item.id ? 'is-dragged' : drag ? 'is-moving' : ''}`}
           style={styleOf(item, i)}
+          onPointerDownCapture={() => { suppressClick.current = false; }}
           onPointerDown={(e) => down(e, i)}
           onContextMenu={(e) => e.preventDefault()}
           onClickCapture={(e) => {

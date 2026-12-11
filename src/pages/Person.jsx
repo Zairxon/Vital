@@ -117,7 +117,7 @@ export default function Person() {
                     <div className="doc-meta">
                       {doc.pages.length === 0 ? 'нет страниц' : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
                     </div>
-                    <CopyNotes note={doc.note} />
+                    <CopyNotes note={doc.note} onReorder={(note) => actions.updateDocument(doc.id, { note })} />
                     <ExpiryBadge expiryDate={doc.expiryDate} />
                   </div>
                   {doc.pinned && <Icon name="star" size={16} filled style={{ color: 'var(--accent)' }} />}

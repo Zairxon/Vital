@@ -144,7 +144,10 @@ export default function Viewer() {
         </button>
       </div>
 
-      {doc.note && <CopyNotes note={doc.note} className="viewer-note" />}
+      {doc.note && (
+        <CopyNotes note={doc.note} className="viewer-note"
+          onReorder={(note) => actions.updateDocument(doc.id, { note })} />
+      )}
 
       <div className="viewer-stage">
         {!page ? (
