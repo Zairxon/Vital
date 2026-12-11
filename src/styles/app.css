@@ -564,3 +564,12 @@
 .ym-item { display: block; width: 100%; min-height: 44px; border-radius: var(--radius-sm); color: var(--text); font-size: var(--text-base); text-align: center; }
 .ym-item:active { background: var(--bg-elevated); }
 .ym-item.is-selected { background: var(--accent); color: var(--text-on-accent); font-weight: var(--fw-semibold); }
+
+/* Перетаскивание документов внутри раздела */
+.sortable-item { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sortable-item.is-moving { transition: transform var(--transition-fast); }
+.sortable-item.is-dragged { z-index: 5; }
+.sortable-item.is-dragged .doc-card { box-shadow: var(--shadow-lg); border-color: var(--accent); }
+.sort-hint { font-size: var(--text-xs); color: var(--text-hint); padding: 0 0 var(--space-3); }
+.group-rename { display: inline-flex; padding: 6px 10px; margin: -6px 0; color: var(--text-hint); }
+.group-rename:active { color: var(--accent); }

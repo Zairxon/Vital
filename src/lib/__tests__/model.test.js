@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   emptyDb, addPerson, updatePerson, removePerson, movePerson,
   addDocument, updateDocument, removeDocument, togglePin, addCustomType,
-  documentsOf, typeLabel,
+  documentsOf, typeLabel, reorderDocuments, renameType,
 } from '../model.js';
 
 const page = (fileId) => ({
@@ -126,5 +126,25 @@ describe('свои типы документов', () => {
 
   it('для неизвестного типа отдаёт «Другое»', () => {
     expect(typeLabel(emptyDb(), 'нет_такого')).toBe('Другое');
+  });
+});
+
+describe('reorderDocuments', () => {
+  it('меняет порядок внутри раздела, не трогая остальные документы', () => {
+    const doc = (id, order, type) => ({ id, personId: 'p', type, order, pages: [] });
+    const db = { documents: [doc('a', 0, 'x'), doc('b', 1, 'y'), doc('c', 2, 'x'), doc('z', 0, 'x')] };
+    db.documents[3].personId = 'q';
+    const next = reorderDocuments(db, ['c', 'a']);
+    const order = Object.fromEntries(next.documents.map((d) => [d.id, d.order]));
+    expect(order).toEqual({ c: 0, b: 1, a: 2, z: 0 });
+  });
+});
+
+describe('renameType', () => {
+  it('переименовывает раздел и возвращает прежнее имя пустой строкой', () => {
+    const db = { customTypes: [] };
+    const renamed = renameType(db, 'passport', ' Паспорта ');
+    expect(typeLabel(renamed, 'passport')).toBe('Паспорта');
+    expect(typeLabel(renameType(renamed, 'passport', ''), 'passport')).toBe('Паспорт');
   });
 });

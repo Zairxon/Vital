@@ -58,9 +58,11 @@ export function DbProvider({ children }) {
       movePerson: apply(model.movePerson),
       addDocument: apply(model.addDocument),
       updateDocument: apply(model.updateDocument),
+      reorderDocuments: apply(model.reorderDocuments),
       removeDocument: applyWithFiles(model.removeDocument),
       togglePin: apply(model.togglePin),
       addCustomType: apply(model.addCustomType),
+      renameType: apply(model.renameType),
       dismissWarning: () => setWarning(null),
     };
   }, []);

@@ -23,6 +23,7 @@ export function parseDb(text) {
     people: raw.people,
     documents: raw.documents,
     customTypes: Array.isArray(raw.customTypes) ? raw.customTypes : [],
+    typeNames: raw.typeNames && typeof raw.typeNames === 'object' ? raw.typeNames : {},
   };
 }
 

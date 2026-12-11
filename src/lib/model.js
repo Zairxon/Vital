@@ -110,6 +110,23 @@ export function updateDocument(db, id, patch) {
   };
 }
 
+/**
+ * Новый порядок документов одного раздела. Остальные документы человека
+ * остаются на своих местах, номера порядка перенумеровываются подряд.
+ */
+export function reorderDocuments(db, ids) {
+  const first = db.documents.find((d) => d.id === ids[0]);
+  if (!first) return db;
+  const all = documentsOf(db, first.personId).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const queue = [...ids];
+  const sequence = all.map((d) => (ids.includes(d.id) ? queue.shift() : d.id));
+  const orderOf = new Map(sequence.map((id, i) => [id, i]));
+  return {
+    ...db,
+    documents: db.documents.map((d) => (orderOf.has(d.id) ? { ...d, order: orderOf.get(d.id) } : d)),
+  };
+}
+
 export function removeDocument(db, id) {
   const doc = db.documents.find((d) => d.id === id);
   return {
@@ -133,7 +150,19 @@ export function addCustomType(db, label) {
 }
 
 export function allTypes(db) {
-  return [...DOC_TYPES, ...(db.customTypes || [])];
+  const names = db.typeNames || {};
+  return [...DOC_TYPES, ...(db.customTypes || [])]
+    .map((t) => (names[t.id] ? { ...t, label: names[t.id] } : t));
+}
+
+/** Переименовать раздел. Пустое имя возвращает исходное название. */
+export function renameType(db, typeId, label) {
+  const typeNames = { ...(db.typeNames || {}) };
+  const name = String(label || '').trim();
+  const original = [...DOC_TYPES, ...(db.customTypes || [])].find((t) => t.id === typeId);
+  if (name && name !== original?.label) typeNames[typeId] = name;
+  else delete typeNames[typeId];
+  return { ...db, typeNames };
 }
 
 export function typeLabel(db, typeId) {

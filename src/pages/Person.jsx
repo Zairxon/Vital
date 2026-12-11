@@ -5,6 +5,9 @@ import { documentsOf } from '../lib/model.js';
 import { groupByType } from '../lib/search.js';
 import { takePhoto, pickFromGallery, pickFiles } from '../lib/pick.js';
 import { PAGE_KINDS } from '../lib/constants.js';
+import RenameSheet from '../components/RenameSheet.jsx';
+import SortableList from '../components/SortableList.jsx';
+import { useI18n } from '../lib/i18n.jsx';
 import CopyNotes from '../components/CopyNote.jsx';
 import Icon from '../components/Icon.jsx';
 import Thumb from '../components/Thumb.jsx';
@@ -18,10 +21,12 @@ export default function Person() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { db, actions } = useDb();
+  const { t } = useI18n();
 
   const [choosing, setChoosing] = useState(false);
   const [draft, setDraft] = useState(null); // выбранные страницы для нового документа
   const [editingPerson, setEditingPerson] = useState(false);
+  const [renaming, setRenaming] = useState(null); // раздел { typeId, label }
   const [error, setError] = useState(null);
 
   const person = db.people.find((p) => p.id === id);
@@ -90,14 +95,22 @@ export default function Person() {
             </div>
           </div>
         ) : (
-          groups.map((group) => (
+          <>
+          {groups.some((g) => g.items.length > 1) && <div className="sort-hint">{t('sortHint')}</div>}
+          {groups.map((group) => (
             <div key={group.typeId}>
               <div className="group-title">
                 {group.typeId === '__pinned' && <Icon name="star" size={13} filled />}
                 {group.label}
+                {group.typeId !== '__pinned' && (
+                  <button className="group-rename" onClick={() => setRenaming(group)} aria-label={t('renameSection')}>
+                    <Icon name="edit" size={15} />
+                  </button>
+                )}
               </div>
-              {group.items.map((doc) => (
-                <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
+              <SortableList items={group.items} onReorder={actions.reorderDocuments}>
+              {(doc) => (
+                <button className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
                   <DocThumb doc={doc} />
                   <div className="doc-info">
                     <div className="doc-title">{doc.title}</div>
@@ -109,9 +122,11 @@ export default function Person() {
                   </div>
                   {doc.pinned && <Icon name="star" size={16} filled style={{ color: 'var(--accent)' }} />}
                 </button>
-              ))}
+              )}
+              </SortableList>
             </div>
-          ))
+          ))}
+          </>
         )}
       </div>
 
@@ -132,6 +147,15 @@ export default function Person() {
             return next.customTypes[next.customTypes.length - 1].id;
           }}
           onClose={() => setDraft(null)}
+        />
+      )}
+
+      {renaming && (
+        <RenameSheet
+          typeId={renaming.typeId}
+          label={renaming.label}
+          onSave={(name) => actions.renameType(renaming.typeId, name)}
+          onClose={() => setRenaming(null)}
         />
       )}
 
