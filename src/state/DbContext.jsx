@@ -63,6 +63,9 @@ export function DbProvider({ children }) {
       togglePin: apply(model.togglePin),
       addCustomType: apply(model.addCustomType),
       renameType: apply(model.renameType),
+      addFolder: apply(model.addFolder),
+      renameFolder: apply(model.renameFolder),
+      removeFolder: apply(model.removeFolder),
       dismissWarning: () => setWarning(null),
     };
   }, []);

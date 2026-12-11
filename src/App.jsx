@@ -8,6 +8,7 @@ import Lock from './pages/Lock.jsx';
 import People from './pages/People.jsx';
 import Person from './pages/Person.jsx';
 import Viewer from './pages/Viewer.jsx';
+import Folder from './pages/Folder.jsx';
 import Settings from './pages/Settings.jsx';
 
 /**
@@ -61,6 +62,7 @@ function Routed() {
       <Routes>
         <Route path="/" element={<People />} />
         <Route path="/person/:id" element={<Person />} />
+        <Route path="/folder/:id" element={<Folder />} />
         <Route path="/doc/:id" element={<Viewer />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

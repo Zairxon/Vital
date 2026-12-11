@@ -22,10 +22,10 @@ export function kindOf(mime) {
  * Создание и редактирование документа. Байты пишутся на диск только при
  * сохранении — если модалку закрыли, на диске не остаётся мусора.
  */
-export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, onCreate, onUpdate, onRemove, onAddType, onClose }) {
+export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, onCreate, onUpdate, onRemove, onAddType, onClose }) {
   const keyName = picked.find((p) => isKeyFile(p.name))?.name || '';
   const [title, setTitle] = useState(doc?.title || keyName);
-  const [type, setType] = useState(doc?.type || (keyName ? 'ecp' : 'passport'));
+  const [type, setType] = useState(doc?.type || defaultType || (keyName ? 'ecp' : 'passport'));
   const [newType, setNewType] = useState('');
   const [notes, setNotes] = useState(() => {
     const lines = (doc?.note || '').split('\n').filter((l) => l.trim());

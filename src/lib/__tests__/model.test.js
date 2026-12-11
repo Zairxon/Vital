@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   emptyDb, addPerson, updatePerson, removePerson, movePerson,
   addDocument, updateDocument, removeDocument, togglePin, addCustomType,
-  documentsOf, typeLabel, reorderDocuments, renameType,
+  documentsOf, typeLabel, reorderDocuments, renameType, addFolder, removeFolder, folderPath, countInFolder, childFolders,
 } from '../model.js';
 
 const page = (fileId) => ({
@@ -146,5 +146,48 @@ describe('renameType', () => {
     const renamed = renameType(db, 'passport', ' Паспорта ');
     expect(typeLabel(renamed, 'passport')).toBe('Паспорта');
     expect(typeLabel(renameType(renamed, 'passport', ''), 'passport')).toBe('Паспорт');
+  });
+});
+
+describe('папки', () => {
+  const base = () => {
+    let db = addPerson(emptyDb(), { name: 'Я' });
+    const personId = db.people[0].id;
+    db = addFolder(db, { personId, type: 'other', name: 'Коммуналка' });
+    const parent = db.folders[0];
+    db = addFolder(db, { personId, type: 'other', parentId: parent.id, name: 'Свет' });
+    return { db, personId, parent, child: db.folders[1] };
+  };
+
+  it('строит путь и считает содержимое вложенных папок', () => {
+    let { db, personId, child, parent } = base();
+    db = addDocument(db, { personId, type: 'other', folderId: child.id, title: 'Квитанция', pages: [] });
+    expect(folderPath(db, child.id).map((f) => f.name)).toEqual(['Коммуналка', 'Свет']);
+    expect(countInFolder(db, parent.id)).toEqual({ folders: 1, docs: 1 });
+    expect(childFolders(db, personId, 'other', null)).toHaveLength(1);
+  });
+
+  it('при удалении папки содержимое уходит на уровень выше', () => {
+    let { db, personId, child, parent } = base();
+    db = addDocument(db, { personId, type: 'other', folderId: child.id, title: 'Квитанция', pages: [] });
+    db = removeFolder(db, parent.id);
+    expect(db.folders).toHaveLength(1);
+    expect(db.folders[0].parentId).toBeNull();
+    db = removeFolder(db, child.id);
+    expect(db.documents[0].folderId).toBeNull();
+  });
+
+  it('документ выходит из папки при смене раздела и человека, но не при переносе в другую папку', () => {
+    let { db, personId, child, parent } = base();
+    db = addDocument(db, { personId, type: 'other', folderId: child.id, title: 'Д', pages: [] });
+    const id = db.documents[0].id;
+    expect(updateDocument(db, id, { title: 'Е' }).documents[0].folderId).toBe(child.id);
+    expect(updateDocument(db, id, { folderId: parent.id }).documents[0].folderId).toBe(parent.id);
+    expect(updateDocument(db, id, { type: 'diploma' }).documents[0].folderId).toBeNull();
+  });
+
+  it('удаление человека удаляет его папки', () => {
+    const { db, personId } = base();
+    expect(removePerson(db, personId).db.folders).toEqual([]);
   });
 });

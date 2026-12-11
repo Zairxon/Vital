@@ -1,21 +1,20 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
-import { documentsOf } from '../lib/model.js';
+import { documentsOf, foldersOf } from '../lib/model.js';
 import { groupByType } from '../lib/search.js';
-import { takePhoto, pickFromGallery, pickFiles } from '../lib/pick.js';
-import { PAGE_KINDS } from '../lib/constants.js';
 import RenameSheet from '../components/RenameSheet.jsx';
 import SortableList from '../components/SortableList.jsx';
 import { useI18n } from '../lib/i18n.jsx';
-import CopyNotes from '../components/CopyNote.jsx';
+import DocCard from '../components/DocCard.jsx';
+import FolderCard from '../components/FolderCard.jsx';
+import FolderSheet from '../components/FolderSheet.jsx';
+import NewDocument from '../components/NewDocument.jsx';
+import Sheet from '../components/Sheet.jsx';
 import Icon from '../components/Icon.jsx';
 import Thumb from '../components/Thumb.jsx';
-import AddSheet from '../components/AddSheet.jsx';
-import DocSheet from '../components/DocSheet.jsx';
 import PersonSheet from '../components/PersonSheet.jsx';
-import ExpiryBadge from '../components/ExpiryBadge.jsx';
-import { documentWord, pageWord } from '../lib/format.js';
+import { documentWord } from '../lib/format.js';
 
 export default function Person() {
   const { id } = useParams();
@@ -23,36 +22,18 @@ export default function Person() {
   const { db, actions } = useDb();
   const { t } = useI18n();
 
-  const [choosing, setChoosing] = useState(false);
-  const [draft, setDraft] = useState(null); // выбранные страницы для нового документа
+  const [menu, setMenu] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [newFolder, setNewFolder] = useState(null); // { type } — раздел для новой папки
   const [editingPerson, setEditingPerson] = useState(false);
   const [renaming, setRenaming] = useState(null); // раздел { typeId, label }
-  const [error, setError] = useState(null);
 
   const person = db.people.find((p) => p.id === id);
   if (!person) return <Navigate to="/" replace />;
 
   const docs = documentsOf(db, person.id);
-  const groups = groupByType(db, docs);
-
-  async function pick(source) {
-    setError(null);
-    try {
-      const picked = source === 'camera' ? await takePhoto()
-        : source === 'file' ? await pickFiles()
-          : await pickFromGallery();
-      if (picked.length) setDraft(picked);
-    } catch (e) {
-      const permission = String(e?.message || '').toLowerCase().includes('permission');
-      setError(
-        permission
-          ? 'Нет доступа к камере, галерее или файлам. Разрешите доступ в настройках телефона.'
-          : source === 'file'
-            ? 'Не удалось прочитать файл. Попробуйте выбрать другой.'
-            : 'Не удалось получить фото. Попробуйте ещё раз.'
-      );
-    }
-  }
+  const folders = foldersOf(db, person.id);
+  const groups = groupByType(db, docs, folders);
 
   const metaText = `${person.relation ? `${person.relation} · ` : ''}${
     docs.length === 0 ? 'нет документов' : `${docs.length} ${documentWord(docs.length)}`
@@ -78,20 +59,13 @@ export default function Person() {
         <div className="person-hero-sub">{metaText}</div>
       </div>
 
-      {error && (
-        <div className="banner">
-          <span style={{ flex: 1 }}>{error}</span>
-          <button onClick={() => setError(null)} aria-label="Скрыть"><Icon name="close" size={16} /></button>
-        </div>
-      )}
-
       <div className="screen-body">
-        {docs.length === 0 ? (
+        {docs.length === 0 && folders.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">📄</div>
             <div className="empty-title">Документов нет</div>
             <div className="empty-text">
-              Снимите паспорт камерой или выберите готовые фото из галереи.
+              Снимите паспорт камерой, выберите фото из галереи или создайте папку.
             </div>
           </div>
         ) : (
@@ -107,22 +81,15 @@ export default function Person() {
                     <Icon name="edit" size={15} />
                   </button>
                 )}
+                {group.typeId !== '__pinned' && (
+                  <button className="group-rename" onClick={() => setNewFolder({ type: group.typeId })} aria-label={t('newFolder')}>
+                    <Icon name="plus" size={15} />
+                  </button>
+                )}
               </div>
+              {group.folders.map((f) => <FolderCard key={f.id} folder={f} />)}
               <SortableList items={group.items} onReorder={actions.reorderDocuments}>
-              {(doc) => (
-                <button className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
-                  <DocThumb doc={doc} />
-                  <div className="doc-info">
-                    <div className="doc-title">{doc.title}</div>
-                    <div className="doc-meta">
-                      {doc.pages.length === 0 ? 'нет страниц' : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
-                    </div>
-                    <CopyNotes note={doc.note} onReorder={(note) => actions.updateDocument(doc.id, { note })} />
-                    <ExpiryBadge expiryDate={doc.expiryDate} />
-                  </div>
-                  {doc.pinned && <Icon name="star" size={16} filled style={{ color: 'var(--accent)' }} />}
-                </button>
-              )}
+              {(doc) => <DocCard doc={doc} onOpen={(d) => navigate(`/doc/${d.id}`, { state: { autoOpen: true } })} />}
               </SortableList>
             </div>
           ))}
@@ -130,23 +97,33 @@ export default function Person() {
         )}
       </div>
 
-      <button className="fab" onClick={() => setChoosing(true)}>
+      <button className="fab" onClick={() => setMenu(true)}>
         <Icon name="plus" size={20} />
-        Документ
+        {t('add')}
       </button>
 
-      {choosing && <AddSheet onPick={pick} onClose={() => setChoosing(false)} />}
+      {menu && (
+        <Sheet title={t('add')} onClose={() => setMenu(false)}>
+          <button className="source-item" onClick={() => { setMenu(false); setAdding(true); }}>
+            <span className="source-icon"><Icon name="file" size={22} /></span>
+            <span className="source-label">{t('addDocument')}</span>
+          </button>
+          <button className="source-item" onClick={() => { setMenu(false); setNewFolder({ type: 'other', askType: true }); }}>
+            <span className="source-icon">📁</span>
+            <span className="source-label">{t('addFolder')}</span>
+          </button>
+        </Sheet>
+      )}
 
-      {draft && (
-        <DocSheet
+      {adding && <NewDocument personId={person.id} onClose={() => setAdding(false)} />}
+
+      {newFolder && (
+        <FolderSheet
           db={db}
-          picked={draft}
-          onCreate={(data) => actions.addDocument({ personId: person.id, ...data })}
-          onAddType={(label) => {
-            const next = actions.addCustomType(label);
-            return next.customTypes[next.customTypes.length - 1].id;
-          }}
-          onClose={() => setDraft(null)}
+          defaultType={newFolder.type}
+          askType
+          onSave={({ name, type }) => actions.addFolder({ personId: person.id, type, name })}
+          onClose={() => setNewFolder(null)}
         />
       )}
 
@@ -168,19 +145,6 @@ export default function Person() {
           onClose={() => setEditingPerson(false)}
         />
       )}
-    </div>
-  );
-}
-
-function DocThumb({ doc }) {
-  const first = doc.pages[0];
-  if (!first) return <div className="doc-thumb" />;
-  if (first.kind === PAGE_KINDS.IMAGE) {
-    return <Thumb className="doc-thumb" fileId={first.thumbId || first.fileId} alt={doc.title} fallbackIcon="image" />;
-  }
-  return (
-    <div className="doc-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
-      <Icon name="file" size={22} />
     </div>
   );
 }
