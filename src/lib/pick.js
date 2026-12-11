@@ -55,21 +55,14 @@ export async function takePhoto() {
   return [{ blob, name: `photo.${photo.format || 'jpg'}`, mime: blob.type || 'image/jpeg' }];
 }
 
-/** Типы файлов, которые приложение принимает помимо фотографий. */
-export const FILE_TYPES = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
-
-/** Выбрать файлы с телефона — сканы PDF и объективки в Word. */
+/** Выбрать любые файлы с телефона: PDF, Word, ключ ЭЦП (.pfx) и другие. */
 export async function pickFiles() {
   if (!isNative()) {
-    return pickViaInput({ accept: FILE_TYPES.join(','), multiple: true });
+    return pickViaInput({ accept: '', multiple: true });
   }
 
   const { FilePicker } = await import('@capawesome/capacitor-file-picker');
-  const result = await FilePicker.pickFiles({ types: FILE_TYPES, readData: true });
+  const result = await FilePicker.pickFiles({ readData: true });
 
   const out = [];
   for (const file of result.files || []) {

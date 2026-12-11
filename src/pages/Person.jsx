@@ -97,7 +97,7 @@ export default function Person() {
                 {group.label}
               </div>
               {group.items.map((doc) => (
-                <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`)}>
+                <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
                   <DocThumb doc={doc} />
                   <div className="doc-info">
                     <div className="doc-title">{doc.title}</div>

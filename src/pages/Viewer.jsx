@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { PAGE_KINDS } from '../lib/constants.js';
-import { formatBytes, openExternally, shareFiles } from '../lib/files.js';
+import { formatBytes, openInApp, prepareOpen, shareFiles } from '../lib/files.js';
+import { extOf, getChoice, isKeyFile, setChoice } from '../lib/openers.js';
+import { useI18n } from '../lib/i18n.jsx';
+import MoveSheet from '../components/MoveSheet.jsx';
+import OpenWithSheet from '../components/OpenWithSheet.jsx';
 import CopyNotes from '../components/CopyNote.jsx';
 import Icon from '../components/Icon.jsx';
 import ZoomImage from '../components/ZoomImage.jsx';
@@ -21,7 +25,24 @@ export default function Viewer() {
   const [shareBusy, setShareBusy] = useState(false);
   const [shareError, setShareError] = useState(null);
 
+  const { t } = useI18n();
+  const location = useLocation();
+  const [chooser, setChooser] = useState(null); // { target, apps, ext }
+  const [moving, setMoving] = useState(false);
+  const [moved, setMoved] = useState(null);
+  const autoOpened = useRef(false);
+
   const doc = db.documents.find((d) => d.id === id);
+
+  // Нажали на документ в списке — файл открывается сразу. Пометка в истории
+  // тут же стирается, чтобы после PIN или возврата не открывать повторно.
+  useEffect(() => {
+    if (!location.state?.autoOpen || autoOpened.current) return;
+    autoOpened.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    const first = doc?.pages[0];
+    if (first && first.kind !== PAGE_KINDS.IMAGE && !isKeyFile(first.name)) open();
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -42,26 +63,55 @@ export default function Viewer() {
     setIndex((i) => Math.min(Math.max(i + delta, 0), total - 1));
   }
 
-  async function open() {
+  async function open(chooseAgain = false) {
     setOpenError(null);
+    const current = doc.pages[index];
     try {
-      await openExternally(page.fileId);
+      const prepared = await prepareOpen(current);
+      if (!prepared) return;
+      const { target, apps } = prepared;
+      const ext = extOf(current.name) || extOf(current.fileId);
+      const saved = chooseAgain ? null : await getChoice(ext);
+      if (saved && apps.some((a) => a.id === saved)) { await openInApp(target, saved); return; }
+      if (!apps.length) { setOpenError(t('noApp')); return; }
+      if (apps.length === 1) { await openInApp(target, apps[0].id); return; }
+      setChooser({ target, apps, ext });
     } catch {
-      setOpenError('На телефоне нет приложения, которое открывает такой файл. Установите Word или PDF-читалку.');
+      setOpenError(t('openFailed'));
     }
+  }
+
+  async function pickApp(appId, remember) {
+    const { target, ext } = chooser;
+    setChooser(null);
+    try {
+      await setChoice(ext, remember ? appId : null);
+      await openInApp(target, appId);
+    } catch {
+      setOpenError(t('openFailed'));
+    }
+  }
+
+  function move(patch, where) {
+    const target = patch.personId
+      ? { ...patch, order: db.documents.filter((d) => d.personId === patch.personId).length }
+      : patch;
+    actions.updateDocument(doc.id, target);
+    setMoving(false);
+    setMoved(where);
   }
 
   function share() {
     if (total > 1) { setChoosingShare(true); return; }
-    doShare([page.fileId]);
+    doShare([page]);
   }
 
-  async function doShare(fileIds) {
+  async function doShare(list) {
     setChoosingShare(false);
     setShareError(null);
     setShareBusy(true);
     try {
-      await shareFiles(fileIds, doc.title);
+      await shareFiles(list, doc.title);
     } catch (e) {
       // Отмену в системном листе «Поделиться» пользователь видит сам —
       // показывать ошибку в этом случае не нужно.
@@ -111,9 +161,14 @@ export default function Viewer() {
               <div style={{ fontWeight: 600 }}>{page.name}</div>
               <div style={{ opacity: .7, fontSize: 'var(--text-sm)' }}>{formatBytes(page.size || 0)}</div>
             </div>
-            <button className="btn btn-primary" onClick={open}>
-              Открыть {page.kind === PAGE_KINDS.PDF ? 'PDF' : 'в Word'}
-            </button>
+            {isKeyFile(page.name) ? (
+              <div style={{ fontSize: 'var(--text-sm)', opacity: .8 }}>{t('keyHint')}</div>
+            ) : (
+              <>
+                <button className="btn btn-primary" onClick={() => open()}>{t('openFile')}</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => open(true)}>{t('openOther')}</button>
+              </>
+            )}
             {openError && <div style={{ fontSize: 'var(--text-sm)', color: '#E08B72' }}>{openError}</div>}
           </div>
         )}
@@ -126,6 +181,13 @@ export default function Viewer() {
         )}
       </div>
 
+      {moved && (
+        <div className="banner" style={{ margin: 'var(--space-2) var(--space-4) 0', background: 'rgba(255,255,255,.14)', color: '#fff' }}>
+          <span style={{ flex: 1 }}>{t('movedTo')}: {moved}</span>
+          <button style={{ color: '#fff' }} onClick={() => setMoved(null)} aria-label={t('hide')}><Icon name="close" size={16} /></button>
+        </div>
+      )}
+
       {shareError && (
         <div className="banner" style={{ margin: 'var(--space-2) var(--space-4) 0', background: 'rgba(180,82,42,.25)' }}>
           {shareError}
@@ -136,6 +198,10 @@ export default function Viewer() {
         <button className="viewer-action" disabled={shareBusy} onClick={share}>
           <Icon name="share" size={20} />
           {shareBusy ? 'Отправляю…' : 'Отправить'}
+        </button>
+        <button className="viewer-action" onClick={() => setMoving(true)}>
+          <Icon name="chevron" size={20} />
+          {t('move')}
         </button>
         <button className="viewer-action" onClick={() => setEditing(true)}>
           <Icon name="edit" size={20} />
@@ -165,16 +231,20 @@ export default function Viewer() {
         />
       )}
 
+      {moving && <MoveSheet db={db} doc={doc} onMove={move} onClose={() => setMoving(false)} />}
+
+      {chooser && <OpenWithSheet apps={chooser.apps} onPick={pickApp} onClose={() => setChooser(null)} />}
+
       {choosingShare && (
         <Sheet title="Что отправить?" onClose={() => setChoosingShare(false)}>
-          <button className="source-item" onClick={() => doShare([page.fileId])}>
+          <button className="source-item" onClick={() => doShare([page])}>
             <span className="source-icon"><Icon name="file" size={20} /></span>
             <span>
               <span className="source-label" style={{ display: 'block' }}>Эту страницу</span>
               <span className="source-hint">{index + 1} из {total}</span>
             </span>
           </button>
-          <button className="source-item" onClick={() => doShare(doc.pages.map((p) => p.fileId))}>
+          <button className="source-item" onClick={() => doShare(doc.pages)}>
             <span className="source-icon"><Icon name="share" size={20} /></span>
             <span>
               <span className="source-label" style={{ display: 'block' }}>Весь документ</span>

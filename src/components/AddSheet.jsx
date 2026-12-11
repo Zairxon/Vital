@@ -8,7 +8,7 @@ export default function AddSheet({ onPick, onClose, allowFiles = true }) {
     { id: 'gallery', icon: 'image', label: 'Выбрать из галереи', hint: 'Можно несколько фото сразу' },
     {
       id: 'file', icon: 'file', label: 'Файл с телефона',
-      hint: allowFiles ? 'PDF или Word' : 'скоро',
+      hint: allowFiles ? 'PDF, Word, ключ ЭЦП и другие' : 'скоро',
       disabled: !allowFiles,
     },
   ];

@@ -67,7 +67,7 @@ export default function People() {
             Истекают документы ({expiring.length})
           </div>
           {expiring.slice(0, 3).map(({ doc, person, days }) => (
-            <button key={doc.id} className="expiry-notice-row" onClick={() => navigate(`/doc/${doc.id}`)}>
+            <button key={doc.id} className="expiry-notice-row" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
               <span className="expiry-notice-name">
                 {doc.title}{person ? ` · ${person.name}` : ''}
               </span>
@@ -101,7 +101,7 @@ export default function People() {
             </div>
           ) : (
             results.map(({ doc, person }) => (
-              <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`)}>
+              <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
                 <ResultThumb doc={doc} />
                 <div className="doc-info">
                   <div className="doc-title">{doc.title}</div>

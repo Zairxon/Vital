@@ -8,6 +8,7 @@ export const DOC_TYPES = [
   { id: 'inn', label: 'ИНН', icon: '🔢' },
   { id: 'military', label: 'Военный билет', icon: '🎖' },
   { id: 'medical', label: 'Медицинская справка', icon: '🩺' },
+  { id: 'ecp', label: 'Электронный ключ (ЭЦП)', icon: '🔑' },
   { id: 'other', label: 'Другое', icon: '📁' },
 ];
 

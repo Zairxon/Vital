@@ -133,6 +133,12 @@ function mimeFor(fileId) {
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic',
     pdf: 'application/pdf', doc: 'application/msword',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ppt: 'application/vnd.ms-powerpoint',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    txt: 'text/plain', rtf: 'application/rtf', zip: 'application/zip',
+    pfx: 'application/x-pkcs12', p12: 'application/x-pkcs12',
   };
   return map[ext] || 'application/octet-stream';
 }
@@ -202,53 +208,72 @@ export async function storageStats() {
 }
 
 /**
- * Открыть файл во внешнем приложении телефона: Word, Google Docs,
- * PDF-читалка. Своего просмотрщика для .docx в приложении нет намеренно —
- * вёрстка объективок с таблицами в нём бы разъехалась.
+ * Копия файла в кэше под настоящим именем — другое приложение должно видеть
+ * «DS123.pfx», а не внутренний идентификатор. Фото оставляют внутреннее имя.
  */
-export async function openExternally(fileId) {
-  const mime = mimeFor(fileId);
-
-  if (!isNative()) {
-    const url = await getDisplayUrl(fileId);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileId;
-    a.click();
-    return;
-  }
-
+async function namedUri(page) {
   const { Filesystem, Directory } = await fs();
-  const { uri } = await Filesystem.getUri({ path: `${FILES_DIR}/${fileId}`, directory: Directory.Data });
-  const { FileOpener } = await import('@capacitor-community/file-opener');
-  await FileOpener.open({ filePath: uri, contentType: mime });
+  const original = page.kind !== 'image' && page.name ? page.name.replace(/[\\/:*?"<>|]/g, '_') : page.fileId;
+  const folder = `share/${page.fileId.split('.')[0]}`;
+  await Filesystem.mkdir({ path: folder, directory: Directory.Cache, recursive: true }).catch(() => {});
+  const to = `${folder}/${original}`;
+  await Filesystem.deleteFile({ path: to, directory: Directory.Cache }).catch(() => {});
+  await Filesystem.copy({
+    from: `${FILES_DIR}/${page.fileId}`, directory: Directory.Data, to, toDirectory: Directory.Cache,
+  });
+  const { uri } = await Filesystem.getUri({ path: to, directory: Directory.Cache });
+  return uri;
+}
+
+async function openWithPlugin() {
+  const { registerPlugin } = await import('@capacitor/core');
+  return { plugin: globalThis.vitalOpenWith ||= registerPlugin('OpenWith') };
 }
 
 /**
- * Отправить один или несколько файлов через системное меню «Поделиться»
- * (Telegram, WhatsApp, почта). На телефоне — нативный лист Share, в
- * браузере — Web Share API, а если браузер его не умеет — скачивание
- * файлов по одному, чтобы функция не была полностью бесполезна при отладке.
+ * Подготовить файл к открытию во внешнем приложении (Word, PDF-читалка).
+ * На телефоне возвращает { target, apps }; в браузере просто скачивает.
  */
-export async function shareFiles(fileIds, title = 'Документ') {
-  if (!fileIds.length) return;
+export async function prepareOpen(page) {
+  if (!isNative()) {
+    const url = await getDisplayUrl(page.fileId);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = page.name || page.fileId;
+    a.click();
+    return null;
+  }
+  const target = { path: await namedUri(page), mime: mimeFor(page.fileId) };
+  const { plugin } = await openWithPlugin();
+  const { apps } = await plugin.listApps(target);
+  return { target, apps };
+}
+
+export async function openInApp(target, appId) {
+  const { plugin } = await openWithPlugin();
+  await plugin.openWith({ ...target, appId });
+}
+
+/**
+ * Отправить одну или несколько страниц через системное меню «Поделиться»
+ * (Telegram, WhatsApp, почта, «Сохранить в файлы»). В браузере — Web Share API,
+ * а если браузер его не умеет — скачивание файлов по одному.
+ */
+export async function shareFiles(pages, title = 'Документ') {
+  if (!pages.length) return;
 
   if (isNative()) {
-    const { Filesystem, Directory } = await fs();
     const uris = [];
-    for (const id of fileIds) {
-      const { uri } = await Filesystem.getUri({ path: `${FILES_DIR}/${id}`, directory: Directory.Data });
-      uris.push(uri);
-    }
+    for (const page of pages) uris.push(await namedUri(page));
     const { Share } = await import('@capacitor/share');
     await Share.share({ title, files: uris, dialogTitle: 'Отправить' });
     return;
   }
 
   const files = [];
-  for (const id of fileIds) {
-    const blob = await readBlob(id);
-    files.push(new File([blob], id, { type: blob.type }));
+  for (const page of pages) {
+    const blob = await readBlob(page.fileId);
+    files.push(new File([blob], page.name || page.fileId, { type: blob.type }));
   }
 
   if (navigator.canShare?.({ files })) {
@@ -256,8 +281,6 @@ export async function shareFiles(fileIds, title = 'Документ') {
     return;
   }
 
-  // Ни один браузер в CI/дев-режиме не умеет Web Share с файлами —
-  // используем это как понятную деградацию, а не тихий сбой.
   for (const file of files) {
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');

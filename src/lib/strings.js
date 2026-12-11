@@ -16,7 +16,7 @@ export const STRINGS = {
     updateAvailable: 'Есть обновление', updateButton: 'Обновить', newVersion: 'Новая версия',
     upToDate: 'Установлена последняя версия', checkUpdate: 'Проверить обновления', checking: 'Проверяю…',
     pinChanged: 'PIN изменён.', hide: 'Скрыть', preparing: 'Готовлю архив…', restoring: 'Восстанавливаю…',
-    diskUsed: 'Занято на диске', filesWord: '', copied: 'Скопировано ✓',
+    diskUsed: 'Занято на диске', filesWord: '', copied: 'Скопировано ✓', move: 'Переместить', moveTitle: 'Переместить документ', moveToPerson: 'Другому человеку', moveToSection: 'В другой раздел', movedTo: 'Документ перемещён', openFile: 'Открыть', openOther: 'Открыть другим приложением', openWithTitle: 'Чем открыть?', rememberChoice: 'Запомнить выбор', noApp: 'На телефоне нет приложения для такого файла.', openFailed: 'Не удалось открыть файл.', keyHint: 'Электронный ключ: нажмите «Отправить», чтобы передать или сохранить файл.',
   },
   en: {
     settings: 'Settings', back: 'Back', protection: 'Security', changePin: 'Change PIN',
@@ -27,7 +27,7 @@ export const STRINGS = {
     updateAvailable: 'Update available', updateButton: 'Update', newVersion: 'New version',
     upToDate: 'You have the latest version', checkUpdate: 'Check for updates', checking: 'Checking…',
     pinChanged: 'PIN changed.', hide: 'Hide', preparing: 'Preparing archive…', restoring: 'Restoring…',
-    diskUsed: 'Used on disk', filesWord: 'files', copied: 'Copied ✓',
+    diskUsed: 'Used on disk', filesWord: 'files', copied: 'Copied ✓', move: 'Move', moveTitle: 'Move document', moveToPerson: 'To another person', moveToSection: 'To another section', movedTo: 'Document moved', openFile: 'Open', openOther: 'Open with another app', openWithTitle: 'Open with', rememberChoice: 'Remember my choice', noApp: 'No app on this phone can open this file.', openFailed: 'Could not open the file.', keyHint: 'Electronic key: tap Share to send or save the file.',
   },
   uz: {
     settings: 'Sozlamalar', back: 'Orqaga', protection: 'Himoya', changePin: 'PIN-kodni oʻzgartirish',
@@ -38,7 +38,7 @@ export const STRINGS = {
     updateAvailable: 'Yangilanish bor', updateButton: 'Yangilash', newVersion: 'Yangi versiya',
     upToDate: 'Oxirgi versiya oʻrnatilgan', checkUpdate: 'Yangilanishni tekshirish', checking: 'Tekshirilmoqda…',
     pinChanged: 'PIN-kod oʻzgartirildi.', hide: 'Yashirish', preparing: 'Arxiv tayyorlanmoqda…', restoring: 'Tiklanmoqda…',
-    diskUsed: 'Diskda band', filesWord: 'fayl', copied: 'Nusxalandi ✓',
+    diskUsed: 'Diskda band', filesWord: 'fayl', copied: 'Nusxalandi ✓', move: 'Koʻchirish', moveTitle: 'Hujjatni koʻchirish', moveToPerson: 'Boshqa odamga', moveToSection: 'Boshqa boʻlimga', movedTo: 'Hujjat koʻchirildi', openFile: 'Ochish', openOther: 'Boshqa ilovada ochish', openWithTitle: 'Qaysi ilovada ochilsin?', rememberChoice: 'Tanlovni eslab qolish', noApp: 'Telefonda bunday faylni ochadigan ilova yoʻq.', openFailed: 'Faylni ochib boʻlmadi.', keyHint: 'Elektron kalit: faylni yuborish yoki saqlash uchun «Yuborish»ni bosing.',
   },
   uzc: {
     settings: 'Созламалар', back: 'Орқага', protection: 'Ҳимоя', changePin: 'PIN-кодни ўзгартириш',
@@ -49,6 +49,6 @@ export const STRINGS = {
     updateAvailable: 'Янгиланиш бор', updateButton: 'Янгилаш', newVersion: 'Янги версия',
     upToDate: 'Охирги версия ўрнатилган', checkUpdate: 'Янгиланишни текшириш', checking: 'Текширилмоқда…',
     pinChanged: 'PIN-код ўзгартирилди.', hide: 'Яшириш', preparing: 'Архив тайёрланмоқда…', restoring: 'Тикланмоқда…',
-    diskUsed: 'Дискда банд', filesWord: 'файл', copied: 'Нусхаланди ✓',
+    diskUsed: 'Дискда банд', filesWord: 'файл', copied: 'Нусхаланди ✓', move: 'Кўчириш', moveTitle: 'Ҳужжатни кўчириш', moveToPerson: 'Бошқа одамга', moveToSection: 'Бошқа бўлимга', movedTo: 'Ҳужжат кўчирилди', openFile: 'Очиш', openOther: 'Бошқа иловада очиш', openWithTitle: 'Қайси иловада очилсин?', rememberChoice: 'Танловни эслаб қолиш', noApp: 'Телефонда бундай файлни очадиган илова йўқ.', openFailed: 'Файлни очиб бўлмади.', keyHint: 'Электрон калит: файлни юбориш ёки сақлаш учун «Юбориш»ни босинг.',
   },
 };

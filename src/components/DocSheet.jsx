@@ -6,6 +6,7 @@ import DatePicker, { formatIsoDate } from './DatePicker.jsx';
 import { saveBlob, deleteBlobs, extFor, formatBytes } from '../lib/files.js';
 import { makeThumbnail } from '../lib/image.js';
 import { allTypes } from '../lib/model.js';
+import { isKeyFile } from '../lib/openers.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 
 const NEW_TYPE = '__new';
@@ -21,8 +22,9 @@ export function kindOf(mime) {
  * сохранении — если модалку закрыли, на диске не остаётся мусора.
  */
 export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, onCreate, onUpdate, onRemove, onAddType, onClose }) {
-  const [title, setTitle] = useState(doc?.title || '');
-  const [type, setType] = useState(doc?.type || 'passport');
+  const keyName = picked.find((p) => isKeyFile(p.name))?.name || '';
+  const [title, setTitle] = useState(doc?.title || keyName);
+  const [type, setType] = useState(doc?.type || (keyName ? 'ecp' : 'passport'));
   const [newType, setNewType] = useState('');
   const [notes, setNotes] = useState(() => {
     const lines = (doc?.note || '').split('\n').filter((l) => l.trim());
