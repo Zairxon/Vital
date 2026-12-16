@@ -30,7 +30,8 @@ export function expiryLabel(expiryDate, now = Date.now()) {
   if (days === null) return null;
   if (days < 0) return `Истёк ${formatDate(expiryDate)}`;
   if (days === 0) return 'Истекает сегодня';
-  return `Истекает через ${days} ${dayWord(days)} · ${formatDate(expiryDate)}`;
+  if (days <= EXPIRY_WARNING_DAYS) return `Истекает через ${days} ${dayWord(days)} · ${formatDate(expiryDate)}`;
+  return `Действует до ${formatDate(expiryDate)}`;
 }
 
 function dayWord(n) {

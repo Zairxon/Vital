@@ -1,15 +1,15 @@
 import { expiryStatus, expiryLabel } from '../lib/expiry.js';
 
 /**
- * Цветная подпись срока действия — только когда есть что показать
- * (за EXPIRY_WARNING_DAYS дней до истечения или после). Обычный,
- * ещё далёкий срок никак не выделяется — не отвлекает.
+ * Подпись срока действия — видна всегда, если срок задан.
+ * Просроченный — красным, скоро истекает — жёлтым, далёкий — обычным серым.
  */
 export default function ExpiryBadge({ expiryDate, style }) {
   const status = expiryStatus(expiryDate);
-  if (!status || status === 'ok') return null;
+  if (!status) return null;
 
-  const color = status === 'expired' ? 'var(--danger)' : 'var(--warning)';
+  const color =
+    status === 'expired' ? 'var(--danger)' : status === 'soon' ? 'var(--warning)' : 'var(--text-muted, var(--muted, inherit))';
   return (
     <span className="expiry-badge" style={{ color, ...style }}>
       {expiryLabel(expiryDate)}
