@@ -10,7 +10,8 @@ import UpdateBanner from "../components/UpdateBanner.jsx";
 import Icon from '../components/Icon.jsx';
 import Thumb from '../components/Thumb.jsx';
 import PersonSheet from '../components/PersonSheet.jsx';
-import { documentWord } from '../lib/format.js';
+import { documentWord, peopleWord } from '../lib/format.js';
+import { personColor } from '../lib/sectionColor.js';
 
 export default function People() {
   const { db, warning, actions } = useDb();
@@ -33,21 +34,41 @@ export default function People() {
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <div className="topbar-title">Vital</div>
-        {people.length > 1 && !searching && (
-          <button
-            className={`icon-btn ${reordering ? 'is-active' : ''}`}
-            onClick={() => setReordering((v) => !v)}
-            aria-label="Изменить порядок"
-          >
-            <Icon name={reordering ? 'close' : 'up'} size={20} />
-          </button>
-        )}
-        {!searching && !reordering && (
-          <button className="icon-btn" onClick={() => navigate('/settings')} aria-label="Настройки">
-            <Icon name="settings" size={20} />
-          </button>
+      <div className="hero">
+        <div className="hero-row">
+          <div className="hero-logo"><Icon name="lock" size={22} /></div>
+          <div className="hero-heading">
+            <div className="hero-title">Vital</div>
+            <div className="hero-sub">
+              {people.length === 0
+                ? 'Документы семьи под замком'
+                : `${people.length} ${peopleWord(people.length)} · ${db.documents.length} ${documentWord(db.documents.length)}`}
+            </div>
+          </div>
+          {people.length > 1 && !searching && (
+            <button
+              className={`icon-btn ${reordering ? 'is-active' : ''}`}
+              onClick={() => setReordering((v) => !v)}
+              aria-label="Изменить порядок"
+            >
+              <Icon name={reordering ? 'close' : 'up'} size={20} />
+            </button>
+          )}
+          {!searching && !reordering && (
+            <button className="icon-btn" onClick={() => navigate('/settings')} aria-label="Настройки">
+              <Icon name="settings" size={20} />
+            </button>
+          )}
+        </div>
+        {people.length > 0 && (
+          <div className="search-wrap">
+            <span className="search-icon"><Icon name="search" size={18} /></span>
+            <input
+              value={query}
+              placeholder="Найти документ или человека"
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         )}
       </div>
 
@@ -76,19 +97,6 @@ export default function People() {
               </span>
             </button>
           ))}
-        </div>
-      )}
-
-      {people.length > 0 && (
-        <div style={{ padding: 'var(--space-3) var(--space-4) 0' }}>
-          <div className="search-wrap">
-            <span className="search-icon"><Icon name="search" size={18} /></span>
-            <input
-              value={query}
-              placeholder="Найти документ или человека"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
         </div>
       )}
 
@@ -125,8 +133,9 @@ export default function People() {
         ) : (
           people.map((person, i) => {
             const count = documentsOf(db, person.id).length;
+            const urgent = expiring.filter((x) => x.doc.personId === person.id).length;
             return (
-              <div key={person.id} className="person-card" onClick={() => !reordering && navigate(`/person/${person.id}`)}>
+              <div key={person.id} className="person-card" style={personColor(db, person.id)} onClick={() => !reordering && navigate(`/person/${person.id}`)}>
                 <div className="avatar">
                   {person.avatarFileId
                     ? <Thumb fileId={person.avatarFileId} alt="" style={{ width: '100%', height: '100%' }} />
@@ -134,9 +143,10 @@ export default function People() {
                 </div>
                 <div className="person-info">
                   <div className="person-name">{person.name}</div>
-                  <div className="person-meta">
-                    {person.relation ? `${person.relation} · ` : ''}
-                    {count === 0 ? 'нет документов' : `${count} ${documentWord(count)}`}
+                  {person.relation && <div className="person-meta">{person.relation}</div>}
+                  <div className="person-chips">
+                    <span className="person-chip">{count === 0 ? 'Нет документов' : `${count} ${documentWord(count)}`}</span>
+                    {urgent > 0 && <span className="person-chip is-urgent">Срок: {urgent}</span>}
                   </div>
                 </div>
                 {reordering ? (

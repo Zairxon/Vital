@@ -9,9 +9,8 @@ import com.getcapacitor.BridgeActivity;
  * Запрет скриншотов документов (FLAG_SECURE). Переключатель в настройках
  * (src/lib/auth.js, isScreenshotBlockEnabled) пишет своё значение через
  * @capacitor/preferences в тот же SharedPreferences-файл "CapacitorStorage",
- * который читается здесь при запуске — живого переключения без перезапуска
- * нет, это сознательное упрощение: значение применяется при следующем
- * открытии приложения.
+ * который читается здесь при запуске. Переключение во время работы
+ * применяет ScreenPlugin — сразу, без перезапуска.
  */
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "CapacitorStorage";
@@ -20,6 +19,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(OpenWithPlugin.class);
+        registerPlugin(ScreenPlugin.class);
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);

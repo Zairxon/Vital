@@ -23,3 +23,9 @@ export function sectionColor(typeId) {
   }
   return { '--sec': pair[0], '--sec-soft': pair[1] };
 }
+
+/** Цвет человека — по порядку добавления, чтобы соседние карточки различались. */
+export function personColor(db, personId) {
+  const pair = PALETTE[Math.max(0, db.people.findIndex((p) => p.id === personId)) % PALETTE.length];
+  return { '--sec': pair[0], '--sec-soft': pair[1] };
+}

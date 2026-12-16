@@ -30,3 +30,11 @@ export function fileWord(n) {
   if (last >= 2 && last <= 4) return 'файла';
   return 'файлов';
 }
+
+export function peopleWord(n) {
+  const last = n % 10;
+  const two = n % 100;
+  if (two >= 11 && two <= 14) return 'человек';
+  if (last >= 2 && last <= 4) return 'человека';
+  return 'человек';
+}

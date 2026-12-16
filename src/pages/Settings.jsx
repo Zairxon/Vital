@@ -18,6 +18,7 @@ import Icon from '../components/Icon.jsx';
 import Toggle from '../components/Toggle.jsx';
 import ChangePinSheet from '../components/ChangePinSheet.jsx';
 import Sheet, { Confirm } from '../components/Sheet.jsx';
+import { applyScreenshotBlock } from '../lib/screen.js';
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -54,9 +55,7 @@ export default function Settings() {
   async function toggleScreenshotBlock(next) {
     setScreenshotBlockOn(next);
     await setScreenshotBlockEnabled(next);
-    // Сам флаг FLAG_SECURE применяется нативным кодом при следующем
-    // запуске (появится вместе с android/ — задача 14); здесь только
-    // сохраняется, чего хочет пользователь.
+    await applyScreenshotBlock(next);
   }
 
   async function doExport() {
