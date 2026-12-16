@@ -664,3 +664,44 @@
 
 .expiry-notice-row { flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
 .expiry-notice-name { flex: none; max-width: 100%; }
+
+/* ── Настройки ── */
+.section > .settings-section { margin: 0 calc(-1 * var(--space-2)); border: none; border-radius: 0; background: var(--sec-soft); padding: 0 var(--space-2) var(--space-2); }
+.section > .settings-section > .settings-row { background: #fff; border: none; border-radius: var(--radius-md); margin-bottom: 6px; }
+.section > .settings-section > .settings-row:last-child { margin-bottom: 0; }
+.row-icon { box-sizing: content-box; flex-shrink: 0; padding: 8px; border-radius: 12px; background: var(--sec-soft); color: var(--sec); }
+
+/* ── Экран человека: шапка цветом человека ── */
+.person-banner { margin: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) 0; border-radius: 22px; background: var(--sec); }
+.person-banner .person-top { padding: var(--space-3) var(--space-3) 0; }
+.person-banner .person-top .icon-btn { color: #fff; background: rgba(255, 255, 255, .16); border-color: transparent; }
+.person-banner .person-hero-wrap { padding-bottom: var(--space-4); }
+.person-banner .person-hero-frame { border: 3px solid #fff; background: var(--sec-soft); color: var(--sec); }
+.person-banner .person-hero-name, .person-banner .person-hero-sub { color: #fff; }
+
+/* ── Экран блокировки ── */
+.lock-screen { background: #0C4A3B; color: #fff; }
+.lock-screen .lock-icon { width: 72px; height: 72px; border-radius: 22px; background: #F3D58A; color: #0C4A3B; }
+.lock-screen .lock-dot { border-color: rgba(255, 255, 255, .5); }
+.lock-screen .lock-dot.is-filled { background: #F3D58A; border-color: #F3D58A; }
+.lock-screen .lock-key { background: rgba(255, 255, 255, .12); color: #fff; border-color: transparent; }
+.lock-screen .lock-key:active { background: rgba(255, 255, 255, .28); }
+.lock-screen .lock-error { color: #FFC9C9; }
+.lock-screen .lock-biometric { color: #F3D58A; }
+
+/* ── Всплывающие окна и меню ── */
+.source-icon { background: var(--accent-glow); }
+
+.sheet .sheet-title { margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-4); padding: var(--space-4) var(--space-5); background: var(--accent); color: #fff; }
+
+/* ── Формы во всплывающих окнах ── */
+.sheet { background: #EDF4F1; }
+.sheet .avatar-big { width: 104px; height: 104px; border-radius: 30px; background: #0C4A3B; color: #F3D58A; border: 3px solid #fff; }
+.sheet .avatar-actions .btn-ghost { background: #fff; color: #0C4A3B; border: 1px solid #BFE3D6; border-radius: var(--radius-full); }
+.sheet .avatar-actions .btn-ghost svg { color: #0F6E56; }
+.sheet .field label { color: #0C4A3B; }
+.sheet .field input, .sheet .field textarea { background: #fff; border-color: #BFE3D6; }
+.sheet .field input:focus, .sheet .field textarea:focus { border-color: #0C4A3B; }
+.sheet .sheet-actions .btn-ghost { background: #fff; color: #0C4A3B; border: 1px solid #BFE3D6; }
+.sheet .btn-primary:disabled { opacity: 1; background: #A9C7BD; color: #fff; }
+.sheet .source-item .source-icon { background: #fff; color: #0C4A3B; }

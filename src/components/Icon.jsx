@@ -19,7 +19,7 @@ const PATHS = {
   warning: 'M12 3L2 20h20L12 3z M12 9v5 M12 17h.01',
 };
 
-export default function Icon({ name, size = 22, filled = false, style }) {
+export default function Icon({ name, size = 22, filled = false, style, className }) {
   const d = PATHS[name];
   if (!d) return null;
   return (
@@ -33,6 +33,7 @@ export default function Icon({ name, size = 22, filled = false, style }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       style={style}
+      className={className}
       aria-hidden="true"
     >
       {d.split(' M').map((part, i) => (

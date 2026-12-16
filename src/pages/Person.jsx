@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { documentsOf, foldersOf } from '../lib/model.js';
 import { groupByType } from '../lib/search.js';
-import { sectionColor } from '../lib/sectionColor.js';
+import { sectionColor, personColor } from '../lib/sectionColor.js';
 import RenameSheet from '../components/RenameSheet.jsx';
 import SortableList from '../components/SortableList.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -44,6 +44,7 @@ export default function Person() {
   // (или системной кнопкой назад), это ловит BackButtonRouter в App.jsx.
   return (
     <div className="screen">
+      <div className="person-banner" style={personColor(db, person.id)}>
       <div className="person-top">
         <button className="icon-btn" onClick={() => setEditingPerson(true)} aria-label="Изменить">
           <Icon name="edit" size={20} />
@@ -58,6 +59,7 @@ export default function Person() {
         </div>
         <div className="person-hero-name">{person.name}</div>
         <div className="person-hero-sub">{metaText}</div>
+      </div>
       </div>
 
       <div className="screen-body">

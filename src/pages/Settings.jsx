@@ -100,11 +100,17 @@ export default function Settings() {
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <button className="icon-btn" onClick={() => navigate(-1)} aria-label={t('back')}>
-          <Icon name="back" />
-        </button>
-        <div className="topbar-title">{t('settings')}</div>
+      <div className="hero">
+        <div className="hero-row">
+          <button className="icon-btn" onClick={() => navigate(-1)} aria-label={t('back')}>
+            <Icon name="back" />
+          </button>
+          <div className="hero-heading">
+            <div className="hero-title">{t('settings')}</div>
+            <div className="hero-sub">Vital {APP_VERSION}</div>
+          </div>
+          <div className="hero-logo"><Icon name="settings" size={22} /></div>
+        </div>
       </div>
 
       <div className="screen-body">
@@ -122,70 +128,78 @@ export default function Settings() {
           </div>
         )}
 
-        <div className="group-title" style={{ marginTop: 0 }}>{t('protection')}</div>
-        <div className="settings-section">
-          <button className="settings-row" onClick={() => setChangingPin(true)}>
-            <Icon name="lock" size={18} style={{ color: 'var(--text-muted)' }} />
-            <span className="settings-row-label">{t('changePin')}</span>
-            <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
-          </button>
+        <div className="section" style={{ '--sec': '#0F6E56', '--sec-soft': '#E1F5EE' }}>
+          <div className="group-title">{t('protection')}</div>
+          <div className="settings-section">
+            <button className="settings-row" onClick={() => setChangingPin(true)}>
+              <Icon name="lock" size={18} className="row-icon" />
+              <span className="settings-row-label">{t('changePin')}</span>
+              <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
+            </button>
 
-          {biometricSupported && (
+            {biometricSupported && (
+              <div className="settings-row">
+                <Icon name="fingerprint" size={18} className="row-icon" />
+                <span className="settings-row-label">{t('fingerprint')}</span>
+                <Toggle checked={biometricOn} onChange={toggleBiometric} />
+              </div>
+            )}
+
             <div className="settings-row">
-              <Icon name="fingerprint" size={18} style={{ color: 'var(--text-muted)' }} />
-              <span className="settings-row-label">{t('fingerprint')}</span>
-              <Toggle checked={biometricOn} onChange={toggleBiometric} />
+              <Icon name="image" size={18} className="row-icon" />
+              <span className="settings-row-text">
+                <span className="settings-row-label" style={{ display: 'block' }}>{t('noScreenshots')}</span>
+                <span className="settings-row-hint">{t('noScreenshotsHint')}</span>
+              </span>
+              <Toggle checked={screenshotBlockOn} onChange={toggleScreenshotBlock} />
             </div>
-          )}
-
-          <div className="settings-row">
-            <Icon name="image" size={18} style={{ color: 'var(--text-muted)' }} />
-            <span className="settings-row-text">
-              <span className="settings-row-label" style={{ display: 'block' }}>{t('noScreenshots')}</span>
-              <span className="settings-row-hint">{t('noScreenshotsHint')}</span>
-            </span>
-            <Toggle checked={screenshotBlockOn} onChange={toggleScreenshotBlock} />
           </div>
         </div>
 
-        <div className="group-title">{t('language')}</div>
-        <div className="settings-section">
-          <button className="settings-row" onClick={() => setPickingLang(true)}>
-            <Icon name="settings" size={18} style={{ color: 'var(--text-muted)' }} />
-            <span className="settings-row-label">{LANGS.find((l) => l.id === lang)?.label}</span>
-            <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
-          </button>
-        </div>
-
-        <div className="group-title">{t('backup')}</div>
-        <div className="settings-section">
-          <button className="settings-row" onClick={doExport} disabled={exporting}>
-            <Icon name="share" size={18} style={{ color: 'var(--text-muted)' }} />
-            <span className="settings-row-label">
-              {exporting ? t('preparing') : t('exportZip')}
-            </span>
-          </button>
-          <button className="settings-row" onClick={pickForImport} disabled={importing}>
-            <Icon name="file" size={18} style={{ color: 'var(--text-muted)' }} />
-            <span className="settings-row-label">
-              {importing ? t('restoring') : t('importZip')}
-            </span>
-          </button>
-        </div>
-
-        <div className="group-title">{t('about')}</div>
-        <div className="settings-section">
-          <div className="settings-row">
-            <span className="settings-row-label">{t('version')}</span>
-            <span style={{ color: 'var(--text-muted)' }}>{APP_VERSION}</span>
+        <div className="section" style={{ '--sec': '#534AB7', '--sec-soft': '#EEEDFE' }}>
+          <div className="group-title">{t('language')}</div>
+          <div className="settings-section">
+            <button className="settings-row" onClick={() => setPickingLang(true)}>
+              <Icon name="settings" size={18} className="row-icon" />
+              <span className="settings-row-label">{LANGS.find((l) => l.id === lang)?.label}</span>
+              <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
+            </button>
           </div>
-          <button className="settings-row" disabled={checking}
-            onClick={async () => { await recheck(); setCheckedOnce(true); }}>
-            <span className="settings-row-label">{checking ? t('checking') : t('checkUpdate')}</span>
-          </button>
-          {checkedOnce && !checking && !update && (
-            <div className="settings-row"><span className="settings-row-hint">{failed ? t('checkFailed') : t('upToDate')}</span></div>
-          )}
+        </div>
+
+        <div className="section" style={{ '--sec': '#185FA5', '--sec-soft': '#E6F1FB' }}>
+          <div className="group-title">{t('backup')}</div>
+          <div className="settings-section">
+            <button className="settings-row" onClick={doExport} disabled={exporting}>
+              <Icon name="share" size={18} className="row-icon" />
+              <span className="settings-row-label">
+                {exporting ? t('preparing') : t('exportZip')}
+              </span>
+            </button>
+            <button className="settings-row" onClick={pickForImport} disabled={importing}>
+              <Icon name="file" size={18} className="row-icon" />
+              <span className="settings-row-label">
+                {importing ? t('restoring') : t('importZip')}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="section" style={{ '--sec': '#854F0B', '--sec-soft': '#FAEEDA' }}>
+          <div className="group-title">{t('about')}</div>
+          <div className="settings-section">
+            <div className="settings-row">
+              <span className="settings-row-label">{t('version')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{APP_VERSION}</span>
+            </div>
+            <button className="settings-row" disabled={checking}
+              onClick={async () => { await recheck(); setCheckedOnce(true); }}>
+              <span className="settings-row-label">{checking ? t('checking') : t('checkUpdate')}</span>
+            </button>
+            {checkedOnce && !checking && !update && (
+              <div className="settings-row"><span className="settings-row-hint">{failed ? t('checkFailed') : t('upToDate')}</span></div>
+            )}
+          </div>
         </div>
 
         <div className="settings-footer">
