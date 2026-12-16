@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { documentsOf, foldersOf } from '../lib/model.js';
 import { groupByType } from '../lib/search.js';
+import { sectionColor } from '../lib/sectionColor.js';
 import RenameSheet from '../components/RenameSheet.jsx';
 import SortableList from '../components/SortableList.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -72,10 +73,10 @@ export default function Person() {
           <>
           {groups.some((g) => g.items.length > 1) && <div className="sort-hint">{t('sortHint')}</div>}
           {groups.map((group) => (
-            <div key={group.typeId}>
+            <div key={group.typeId} className="section" style={sectionColor(group.typeId)}>
               <div className="group-title">
                 {group.typeId === '__pinned' && <Icon name="star" size={13} filled />}
-                {group.label}
+                <span className="group-label">{group.label}</span>
                 {group.typeId !== '__pinned' && (
                   <button className="group-rename" onClick={() => setRenaming(group)} aria-label={t('renameSection')}>
                     <Icon name="edit" size={15} />

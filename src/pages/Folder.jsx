@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { childFolders, countInFolder, folderPath, typeLabel } from '../lib/model.js';
 import { useI18n } from '../lib/i18n.jsx';
+import { sectionColor } from '../lib/sectionColor.js';
 import Icon from '../components/Icon.jsx';
 import Sheet from '../components/Sheet.jsx';
 import SortableList from '../components/SortableList.jsx';
@@ -35,7 +36,7 @@ export default function Folder() {
   const empty = subfolders.length === 0 && docs.length === 0;
 
   return (
-    <div className="screen">
+    <div className="screen" style={sectionColor(folder.type)}>
       <div className="folder-top">
         <button className="icon-btn" onClick={() => navigate(-1)} aria-label={t('back')}>
           <Icon name="back" size={20} />

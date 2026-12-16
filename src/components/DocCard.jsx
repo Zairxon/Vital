@@ -13,7 +13,7 @@ function DocThumb({ doc }) {
     return <Thumb className="doc-thumb" fileId={first.thumbId || first.fileId} alt={doc.title} fallbackIcon="image" />;
   }
   return (
-    <div className="doc-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+    <div className="doc-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="file" size={22} />
     </div>
   );
