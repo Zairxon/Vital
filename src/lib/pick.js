@@ -110,3 +110,28 @@ export async function pickFromGallery() {
   }
   return out;
 }
+
+/**
+ * Сканер документов Google (ML Kit): сам находит края, выравнивает и чистит
+ * фон. Работает на телефоне; модуль сканера один раз скачивают сервисы Google.
+ */
+export async function scanPages() {
+  const { DocumentScanner } = await import('@capacitor-mlkit/document-scanner');
+  const { available } = await DocumentScanner.isGoogleDocumentScannerModuleAvailable();
+  // Модуля ещё нет — просим скачать и всё равно пробуем открыть сканер.
+  if (!available) await DocumentScanner.installGoogleDocumentScannerModule().catch(() => {});
+  let result;
+  try {
+    result = await DocumentScanner.scanDocument({ galleryImportAllowed: true, resultFormats: 'JPEG', scannerMode: 'FULL' });
+  } catch (e) {
+    if (/cancel/i.test(String(e?.message))) return [];
+    throw available ? e : new Error('scanner-installing');
+  }
+  const { Capacitor } = await import('@capacitor/core');
+  const out = [];
+  for (const [i, uri] of (result.scannedImages || []).entries()) {
+    const blob = await webPathToBlob(Capacitor.convertFileSrc(uri));
+    out.push({ blob, name: `scan-${i + 1}.jpg`, mime: 'image/jpeg' });
+  }
+  return out;
+}

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useDb } from '../state/DbContext.jsx';
-import { takePhoto, pickFromGallery, pickFiles } from '../lib/pick.js';
+import { takePhoto, pickFromGallery, pickFiles, scanPages } from '../lib/pick.js';
 import AddSheet from './AddSheet.jsx';
 import DocSheet from './DocSheet.jsx';
 import Sheet from './Sheet.jsx';
@@ -22,20 +22,20 @@ export default function NewDocument({ personId, type = null, folderId = null, on
     startedRef.current = true;
     setStarted(true);
     try {
-      const picked = source === 'camera' ? await takePhoto()
+      const picked = source === 'scan' ? await scanPages()
+        : source === 'camera' ? await takePhoto()
         : source === 'file' ? await pickFiles()
           : await pickFromGallery();
       if (picked.length) setDraft(picked);
       else onClose();
     } catch (e) {
-      const permission = String(e?.message || '').toLowerCase().includes('permission');
-      setError(
-        permission
-          ? 'Нет доступа к камере, галерее или файлам. Разрешите доступ в настройках телефона.'
-          : source === 'file'
-            ? 'Не удалось прочитать файл. Попробуйте выбрать другой.'
-            : 'Не удалось получить фото. Попробуйте ещё раз.'
-      );
+      const message = String(e?.message || '').toLowerCase();
+      setError(t(
+        message.includes('scanner-installing') ? 'scanInstalling'
+          : message.includes('permission') ? 'noAccess'
+            : source === 'file' ? 'fileReadFail'
+              : source === 'scan' ? 'scanFail' : 'photoFail'
+      ));
     }
   }
 

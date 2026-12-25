@@ -34,6 +34,9 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
     return lines.length ? lines : [''];
   });
   const [expiryDate, setExpiryDate] = useState(doc?.expiryDate || '');
+  const [fields, setFields] = useState(() => ({ ...(doc?.fields || {}) }));
+  const [pickingIssued, setPickingIssued] = useState(false);
+  const setField = (key, value) => setFields((prev) => ({ ...prev, [key]: value }));
   const [pages, setPages] = useState(() => [
     ...(doc?.pages || []).map((p) => ({ kind: 'saved', page: p })),
     ...picked.map((p) => ({ kind: 'fresh', ...p, previewUrl: URL.createObjectURL(p.blob) })),
@@ -103,7 +106,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       const data = {
         type: typeId, title: title.trim(), note: notes.map((n) => n.trim()).filter(Boolean).join('\n'),
-        expiryDate: expiryDate || null, pages: finalPages,
+        expiryDate: expiryDate || null, fields, pages: finalPages,
       };
       if (doc) onUpdate(doc.id, data);
       else onCreate(data);
@@ -127,6 +130,17 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
         text={t('deleteDocText')}
         onConfirm={onRemove}
         onClose={onClose}
+      />
+    );
+  }
+
+  if (pickingIssued) {
+    return (
+      <DatePicker
+        title={t('fIssuedDate')}
+        value={fields.issuedDate}
+        onPick={(iso) => { setField('issuedDate', iso); setPickingIssued(false); }}
+        onClose={() => setPickingIssued(false)}
       />
     );
   }
@@ -216,6 +230,28 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 
+      {[['number', 'fNumber'], ['issuedBy', 'fIssuedBy'], ['pinfl', 'fPinfl']].map(([key, label]) => (
+        <div className="field" key={key}>
+          <label htmlFor={`doc-${key}`}>{t(label)}</label>
+          <input id={`doc-${key}`} value={fields[key] || ''} inputMode={key === 'pinfl' ? 'numeric' : undefined}
+            onChange={(e) => setField(key, e.target.value)} />
+        </div>
+      ))}
+
+      <div className="field">
+        <label htmlFor="doc-issued">{t('fIssuedDate')}</label>
+        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          <button id="doc-issued" type="button" className="date-field" onClick={() => setPickingIssued(true)}>
+            {fields.issuedDate ? formatIsoDate(fields.issuedDate) : <span className="date-placeholder">{t('pickDate')}</span>}
+          </button>
+          {fields.issuedDate && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setField('issuedDate', '')} aria-label={t('delete')}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="field">
         <label htmlFor="doc-note-0">Заметки</label>
         <SortableList
@@ -268,7 +304,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             </button>
           )}
         </div>
-        <div className="field-hint">Необязательно. Напомним за 10 дней до истечения.</div>
+        <div className="field-hint">Необязательно. Напомним за 90, 60, 30 и 7 дней.</div>
       </div>
 
       {error && (

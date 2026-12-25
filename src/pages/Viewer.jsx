@@ -13,6 +13,10 @@ import ZoomImage from '../components/ZoomImage.jsx';
 import DocSheet from '../components/DocSheet.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ExpiryBadge from '../components/ExpiryBadge.jsx';
+import { fieldsAsNote } from '../lib/fields.js';
+import { buildPdf } from '../lib/pdf.js';
+import { toJpeg } from '../lib/image.js';
+import { readBlob, shareBlob } from '../lib/files.js';
 
 export default function Viewer() {
   const { id } = useParams();
@@ -58,6 +62,7 @@ export default function Viewer() {
 
   const page = doc.pages[index];
   const total = doc.pages.length;
+  const images = doc.pages.filter((p) => p.kind === PAGE_KINDS.IMAGE);
 
   function step(delta) {
     setIndex((i) => Math.min(Math.max(i + delta, 0), total - 1));
@@ -102,8 +107,24 @@ export default function Viewer() {
   }
 
   function share() {
-    if (total > 1) { setChoosingShare(true); return; }
+    if (total > 1 || images.length) { setChoosingShare(true); return; }
     doShare([page]);
+  }
+
+  async function sharePdf() {
+    setChoosingShare(false);
+    setShareError(null);
+    setShareBusy(true);
+    try {
+      const jpegs = [];
+      for (const p of images) jpegs.push(await toJpeg(await readBlob(p.fileId)));
+      const name = doc.title.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'document';
+      await shareBlob(new Blob([buildPdf(jpegs)], { type: 'application/pdf' }), `${name}.pdf`, doc.title);
+    } catch (e) {
+      if (e?.name !== 'AbortError' && !/cancel/i.test(String(e?.message))) setShareError(t('pdfFail'));
+    } finally {
+      setShareBusy(false);
+    }
   }
 
   async function doShare(list) {
@@ -143,6 +164,8 @@ export default function Viewer() {
           <Icon name="star" filled={doc.pinned} />
         </button>
       </div>
+
+      {fieldsAsNote(doc.fields, t) && <CopyNotes note={fieldsAsNote(doc.fields, t)} className="viewer-note" />}
 
       {doc.note && (
         <CopyNotes note={doc.note} className="viewer-note"
@@ -239,21 +262,32 @@ export default function Viewer() {
       {chooser && <OpenWithSheet apps={chooser.apps} onPick={pickApp} onClose={() => setChooser(null)} />}
 
       {choosingShare && (
-        <Sheet title="Что отправить?" onClose={() => setChoosingShare(false)}>
+        <Sheet title={t('shareWhat')} onClose={() => setChoosingShare(false)}>
           <button className="source-item" onClick={() => doShare([page])}>
             <span className="source-icon"><Icon name="file" size={20} /></span>
             <span>
-              <span className="source-label" style={{ display: 'block' }}>Эту страницу</span>
-              <span className="source-hint">{index + 1} из {total}</span>
+              <span className="source-label" style={{ display: 'block' }}>{t('sharePage')}</span>
+              <span className="source-hint">{index + 1} / {total}</span>
             </span>
           </button>
-          <button className="source-item" onClick={() => doShare(doc.pages)}>
-            <span className="source-icon"><Icon name="share" size={20} /></span>
-            <span>
-              <span className="source-label" style={{ display: 'block' }}>Весь документ</span>
-              <span className="source-hint">{total} страниц</span>
-            </span>
-          </button>
+          {total > 1 && (
+            <button className="source-item" onClick={() => doShare(doc.pages)}>
+              <span className="source-icon"><Icon name="share" size={20} /></span>
+              <span>
+                <span className="source-label" style={{ display: 'block' }}>{t('shareAll')}</span>
+                <span className="source-hint">{t('pagesCount').replace('{n}', total)}</span>
+              </span>
+            </button>
+          )}
+          {images.length > 0 && (
+            <button className="source-item" onClick={sharePdf}>
+              <span className="source-icon"><Icon name="file" size={20} /></span>
+              <span>
+                <span className="source-label" style={{ display: 'block' }}>{t('sharePdf')}</span>
+                <span className="source-hint">{t('sharePdfHint').replace('{n}', images.length)}</span>
+              </span>
+            </button>
+          )}
         </Sheet>
       )}
     </div>

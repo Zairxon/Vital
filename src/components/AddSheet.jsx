@@ -1,20 +1,20 @@
 import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
+import { useI18n } from '../lib/i18n.jsx';
+import { isNative } from '../lib/platform.js';
 
 /** Откуда взять страницы документа. */
 export default function AddSheet({ onPick, onClose, allowFiles = true }) {
+  const { t } = useI18n();
   const items = [
-    { id: 'camera', icon: 'camera', label: 'Снять камерой', hint: 'Сфотографировать документ' },
-    { id: 'gallery', icon: 'image', label: 'Выбрать из галереи', hint: 'Можно несколько фото сразу' },
-    {
-      id: 'file', icon: 'file', label: 'Файл с телефона',
-      hint: allowFiles ? 'PDF, Word, ключ ЭЦП и другие' : 'скоро',
-      disabled: !allowFiles,
-    },
+    ...(isNative() ? [{ id: 'scan', icon: 'file', label: t('srcScan'), hint: t('srcScanHint') }] : []),
+    { id: 'camera', icon: 'camera', label: t('srcCamera'), hint: t('srcCameraHint') },
+    { id: 'gallery', icon: 'image', label: t('srcGallery'), hint: t('srcGalleryHint') },
+    { id: 'file', icon: 'file', label: t('srcFile'), hint: t('srcFileHint'), disabled: !allowFiles },
   ];
 
   return (
-    <Sheet title="Добавить документ" onClose={onClose}>
+    <Sheet title={t('addDocTitle')} onClose={onClose}>
       {items.map((item) => (
         <button
           key={item.id}

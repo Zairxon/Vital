@@ -26,7 +26,7 @@ export function formatIsoDate(iso) {
  * Свой календарь вместо системного выбора даты: в цветах приложения.
  * Шторка внутри открывается поверх, значение отдаётся строкой ISO.
  */
-export default function DatePicker({ value, onPick, onClose }) {
+export default function DatePicker({ value, title = 'Срок действия', onPick, onClose }) {
   const today = new Date();
   const start = value ? new Date(`${value.slice(0, 10)}T00:00:00`) : today;
   const [year, setYear] = useState(start.getFullYear());
@@ -60,7 +60,7 @@ export default function DatePicker({ value, onPick, onClose }) {
   }
 
   return (
-    <Sheet title="Срок действия" onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <div className="cal-head">
         <button type="button" className="icon-btn" onClick={() => shift(-1)} aria-label="Предыдущий месяц">
           <Icon name="back" size={20} />

@@ -89,7 +89,7 @@ export function documentsOf(db, personId) {
   return db.documents.filter((d) => d.personId === personId);
 }
 
-export function addDocument(db, { personId, type, folderId = null, title, note = '', expiryDate = null, pages = [] }) {
+export function addDocument(db, { personId, type, folderId = null, title, note = '', expiryDate = null, fields = {}, pages = [] }) {
   const doc = {
     id: newId('d'),
     personId,
@@ -98,6 +98,7 @@ export function addDocument(db, { personId, type, folderId = null, title, note =
     title: (title || '').trim(),
     note: note.trim(),
     expiryDate,
+    fields,
     pinned: false,
     order: documentsOf(db, personId).length,
     createdAt: Date.now(),

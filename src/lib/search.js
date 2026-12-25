@@ -11,6 +11,7 @@ function haystack(db, doc, person) {
     person?.relation,
     doc.title,
     doc.note,
+    ...Object.values(doc.fields || {}),
     typeLabel(db, doc.type),
   ].filter(Boolean).join(' ').toLowerCase();
 }
