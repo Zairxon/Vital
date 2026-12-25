@@ -1,3 +1,5 @@
+import CopyNotes from '../components/CopyNote.jsx';
+import { cardNote } from '../lib/fields.js';
 import { tr } from '../lib/strings.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -117,6 +119,7 @@ export default function People() {
                   <div className="doc-meta">
                     {typeLabel(db, doc.type)}{person ? ` · ${person.name}` : ''}
                   </div>
+                  <CopyNotes note={cardNote(doc.fields, tr)} />
                 </div>
                 {doc.pinned && <Icon name="star" size={16} filled style={{ color: 'var(--accent)' }} />}
               </button>

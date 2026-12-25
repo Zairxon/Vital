@@ -3,6 +3,7 @@ import { PAGE_KINDS } from '../lib/constants.js';
 import { pageWord } from '../lib/format.js';
 import { useDb } from '../state/DbContext.jsx';
 import CopyNotes from './CopyNote.jsx';
+import { cardNote } from '../lib/fields.js';
 import Icon from './Icon.jsx';
 import Thumb from './Thumb.jsx';
 import ExpiryBadge from './ExpiryBadge.jsx';
@@ -31,6 +32,7 @@ export default function DocCard({ doc, onOpen }) {
         <div className="doc-meta">
           {doc.pages.length === 0 ? tr('noPages') : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
         </div>
+        <CopyNotes note={cardNote(doc.fields, tr)} />
         <CopyNotes note={doc.note} onReorder={(note) => actions.updateDocument(doc.id, { note })} />
         <ExpiryBadge expiryDate={doc.expiryDate} />
       </div>

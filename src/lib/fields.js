@@ -7,6 +7,11 @@ export function filledFields(fields) {
   return FIELD_KEYS.filter((k) => String(fields?.[k] || '').trim()).map((k) => [k, String(fields[k]).trim()]);
 }
 
+/** Номер и ПИНФЛ прямо на карточке в списке: нажали — скопировали. */
+export function cardNote(fields, t) {
+  return fieldsAsNote({ number: fields?.number, pinfl: fields?.pinfl }, t);
+}
+
 /** Строки «Название: значение» — нажатие в просмотре копирует только значение. */
 export function fieldsAsNote(fields, t) {
   return filledFields(fields)
