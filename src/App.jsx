@@ -1,4 +1,6 @@
+import { tr } from './lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from './lib/i18n.jsx';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { DbProvider, useDb } from './state/DbContext.jsx';
 import { shouldLock } from './lib/auth.js';
@@ -52,7 +54,7 @@ function Routed() {
     return (
       <div className="screen">
         <div className="screen-body">
-          <div className="empty"><div className="empty-text">Загрузка…</div></div>
+          <div className="empty"><div className="empty-text">{tr('loading')}</div></div>
         </div>
       </div>
     );
@@ -76,6 +78,7 @@ function Routed() {
 }
 
 export default function App() {
+  const { lang } = useI18n();
   const [unlocked, setUnlocked] = useState(false);
   const lastBackgroundAt = useRef(null);
 
@@ -108,7 +111,7 @@ export default function App() {
   return (
     <DbProvider>
       <HashRouter>
-        <Routed />
+        <Routed key={lang} />
       </HashRouter>
     </DbProvider>
   );

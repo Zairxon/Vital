@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { Preferences } from '@capacitor/preferences';
 
 /**
@@ -101,10 +102,10 @@ export async function unlockByBiometric() {
   try {
     const { BiometricAuth } = await import('@aparajita/capacitor-biometric-auth');
     await BiometricAuth.authenticate({
-      reason: 'Подтвердите вход в Vital',
-      cancelTitle: 'Ввести PIN',
+      reason: tr('bioReason'),
+      cancelTitle: tr('enterPinInstead'),
       androidTitle: 'Vital',
-      androidSubtitle: 'Подтвердите вход',
+      androidSubtitle: tr('bioSubtitle'),
     });
     return true;
   } catch {

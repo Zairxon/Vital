@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 
@@ -30,7 +31,7 @@ export default function AvatarCropper({ blob, onConfirm, onCancel }) {
   if (!img) {
     return (
       <div className="cropper-overlay">
-        <div className="empty-text" style={{ color: '#fff' }}>Загрузка фото…</div>
+        <div className="empty-text" style={{ color: '#fff' }}>{tr('openingPhoto')}</div>
       </div>
     );
   }
@@ -81,12 +82,12 @@ export default function AvatarCropper({ blob, onConfirm, onCancel }) {
   return (
     <div className="cropper-overlay">
       <div className="cropper-top">
-        <button className="icon-btn" style={{ color: '#fff' }} onClick={onCancel} aria-label="Отмена">
+        <button className="icon-btn" style={{ color: '#fff' }} onClick={onCancel} aria-label={tr('cancel')}>
           <Icon name="close" size={22} />
         </button>
-        <div style={{ color: '#fff', fontWeight: 600 }}>Расположите фото</div>
-        <button className="icon-btn" style={{ color: 'var(--accent)' }} onClick={confirm} aria-label="Готово">
-          Готово
+        <div style={{ color: '#fff', fontWeight: 600 }}>{tr('positionPhoto')}</div>
+        <button className="icon-btn" style={{ color: 'var(--accent)' }} onClick={confirm} aria-label={tr('ok')}>
+          {tr('ok')}
         </button>
       </div>
 

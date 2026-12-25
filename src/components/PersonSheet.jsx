@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -41,8 +42,8 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
     } catch (e) {
       setError(
         String(e?.message || '').toLowerCase().includes('permission')
-          ? 'Нет доступа к камере или галерее. Разрешите доступ в настройках телефона.'
-          : 'Не удалось получить фото. Попробуйте ещё раз.'
+          ? tr('photoNoAccess')
+          : tr('photoFail')
       );
     }
   }
@@ -73,7 +74,7 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
 
       onClose();
     } catch {
-      setError('Не удалось сохранить фото. Возможно, не хватает места в телефоне.');
+      setError(tr('photoSaveFail'));
       setBusy(false);
     }
   }
@@ -106,7 +107,7 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
   const hasPhoto = Boolean(draft || avatarFileId);
 
   return (
-    <Sheet title={person ? 'Изменить' : 'Новый человек'} onClose={busy ? () => {} : onClose}>
+    <Sheet title={person ? tr('edit') : tr('newPerson')} onClose={busy ? () => {} : onClose}>
       <div className="avatar-edit">
         <div className="avatar-big">
           {draft
@@ -119,36 +120,36 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
         <div className="avatar-actions">
           <button className="btn btn-ghost btn-sm" onClick={() => pickAvatar('gallery')} disabled={busy}>
             <Icon name="image" size={16} />
-            {hasPhoto ? 'Заменить фото' : 'Выбрать фото'}
+            {hasPhoto ? tr('changePhoto') : tr('addPhoto')}
           </button>
           <button className="btn btn-ghost btn-sm" onClick={() => pickAvatar('camera')} disabled={busy}>
             <Icon name="camera" size={16} />
-            Снять
+            {tr('takeShot')}
           </button>
           {hasPhoto && (
             <button className="btn btn-danger btn-sm" onClick={dropAvatar} disabled={busy}>
-              Убрать
+              {tr('removePhoto')}
             </button>
           )}
         </div>
       </div>
 
       <div className="field">
-        <label htmlFor="person-name">Имя</label>
+        <label htmlFor="person-name">{tr('personName')}</label>
         <input
           id="person-name"
           value={name}
           autoFocus
-          placeholder="Например, Алишер"
+          placeholder={tr('nameExample')}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
       <div className="field">
-        <label htmlFor="person-relation">Кем приходится</label>
+        <label htmlFor="person-relation">{tr('relation')}</label>
         <input
           id="person-relation"
           value={relation}
-          placeholder="Отец, мать, сын…"
+          placeholder={tr('relationExample')}
           onChange={(e) => setRelation(e.target.value)}
         />
       </div>
@@ -156,9 +157,9 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
       {error && <div className="banner" style={{ margin: '0 0 var(--space-3)' }}>{error}</div>}
 
       <div className="sheet-actions">
-        <button className="btn btn-ghost" onClick={onClose} disabled={busy}>Отмена</button>
+        <button className="btn btn-ghost" onClick={onClose} disabled={busy}>{tr('cancel')}</button>
         <button className="btn btn-primary" disabled={!canSave || busy} onClick={save}>
-          {busy ? 'Сохраняю…' : 'Сохранить'}
+          {busy ? tr('saving') : tr('save')}
         </button>
       </div>
 
@@ -169,7 +170,7 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
           onClick={() => setConfirming(true)}
           disabled={busy}
         >
-          Удалить человека
+          {tr('deletePerson')}
         </button>
       )}
     </Sheet>

@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
@@ -37,7 +38,7 @@ export default function Person() {
   const groups = groupByType(db, docs, folders);
 
   const metaText = `${person.relation ? `${person.relation} · ` : ''}${
-    docs.length === 0 ? 'нет документов' : `${docs.length} ${documentWord(docs.length)}`
+    docs.length === 0 ? tr('noDocs') : `${docs.length} ${documentWord(docs.length)}`
   }`;
 
   // Кнопки «назад» здесь нет нарочно — с этого экрана уходят только жестом
@@ -46,7 +47,7 @@ export default function Person() {
     <div className="screen">
       <div className="person-banner" style={personColor(db, person.id)}>
       <div className="person-top">
-        <button className="icon-btn" onClick={() => setEditingPerson(true)} aria-label="Изменить">
+        <button className="icon-btn" onClick={() => setEditingPerson(true)} aria-label={tr('edit')}>
           <Icon name="edit" size={20} />
         </button>
       </div>
@@ -66,9 +67,9 @@ export default function Person() {
         {docs.length === 0 && folders.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">📄</div>
-            <div className="empty-title">Документов нет</div>
+            <div className="empty-title">{tr('noDocsTitle')}</div>
             <div className="empty-text">
-              Снимите паспорт камерой, выберите фото из галереи или создайте папку.
+              {tr('noDocsText')}
             </div>
           </div>
         ) : (

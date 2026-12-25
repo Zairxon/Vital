@@ -1,3 +1,5 @@
+import { otherWord } from './strings.js';
+
 /** Русские окончания для числительных — вынесены отдельно от компонентов,
  * чтобы экспорт нескомпонентных функций из файлов страниц не ломал
  * React Fast Refresh (Vite перезагружает модуль целиком при смешанных
@@ -5,6 +7,8 @@
  * состояния и подвисания hot-reload). */
 
 export function documentWord(n) {
+  const other = otherWord(n, ['document', 'documents'], 'hujjat', 'ҳужжат');
+  if (other) return other;
   const last = n % 10;
   const two = n % 100;
   if (two >= 11 && two <= 14) return 'документов';
@@ -14,6 +18,8 @@ export function documentWord(n) {
 }
 
 export function pageWord(n) {
+  const other = otherWord(n, ['page', 'pages'], 'sahifa', 'саҳифа');
+  if (other) return other;
   const last = n % 10;
   const two = n % 100;
   if (two >= 11 && two <= 14) return 'страниц';
@@ -23,6 +29,8 @@ export function pageWord(n) {
 }
 
 export function fileWord(n) {
+  const other = otherWord(n, ['file', 'files'], 'fayl', 'файл');
+  if (other) return other;
   const last = n % 10;
   const two = n % 100;
   if (two >= 11 && two <= 14) return 'файлов';
@@ -32,6 +40,8 @@ export function fileWord(n) {
 }
 
 export function peopleWord(n) {
+  const other = otherWord(n, ['person', 'people'], 'kishi', 'киши');
+  if (other) return other;
   const last = n % 10;
   const two = n % 100;
   if (two >= 11 && two <= 14) return 'человек';

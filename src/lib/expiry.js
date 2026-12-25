@@ -1,3 +1,4 @@
+import { tr, otherWord } from './strings.js';
 /**
  * Срок действия документа. Дата хранится как строка ISO (из <input
  * type="date"> или Date.toISOString()) — сравнение всегда идёт через
@@ -28,13 +29,15 @@ export function expiryStatus(expiryDate, now = Date.now()) {
 export function expiryLabel(expiryDate, now = Date.now()) {
   const days = daysUntilExpiry(expiryDate, now);
   if (days === null) return null;
-  if (days < 0) return `Истёк ${formatDate(expiryDate)}`;
-  if (days === 0) return 'Истекает сегодня';
-  if (days <= EXPIRY_WARNING_DAYS) return `Истекает через ${days} ${dayWord(days)} · ${formatDate(expiryDate)}`;
-  return `Действует до ${formatDate(expiryDate)}`;
+  if (days < 0) return tr('expired', { date: formatDate(expiryDate) });
+  if (days === 0) return tr('expiresToday');
+  if (days <= EXPIRY_WARNING_DAYS) return tr('expiresIn', { n: days, word: dayWord(days), date: formatDate(expiryDate) });
+  return tr('validUntil', { date: formatDate(expiryDate) });
 }
 
 function dayWord(n) {
+  const other = otherWord(n, ['day', 'days'], 'kun', 'кун');
+  if (other) return other;
   const last = n % 10;
   const two = n % 100;
   if (two >= 11 && two <= 14) return 'дней';

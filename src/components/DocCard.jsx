@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 import { pageWord } from '../lib/format.js';
 import { useDb } from '../state/DbContext.jsx';
@@ -28,7 +29,7 @@ export default function DocCard({ doc, onOpen }) {
       <div className="doc-info">
         <div className="doc-title">{doc.title}</div>
         <div className="doc-meta">
-          {doc.pages.length === 0 ? 'нет страниц' : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
+          {doc.pages.length === 0 ? tr('noPages') : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
         </div>
         <CopyNotes note={doc.note} onReorder={(note) => actions.updateDocument(doc.id, { note })} />
         <ExpiryBadge expiryDate={doc.expiryDate} />

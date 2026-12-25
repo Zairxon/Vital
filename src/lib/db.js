@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { emptyDb, DB_VERSION } from './model.js';
 import { isNative, DB_PATH, DB_BAK_PATH, ROOT_DIR } from './platform.js';
 
@@ -56,7 +57,7 @@ export async function loadDb() {
     if (parsed) return parsed;
     const backup = parseDb(localStorage.getItem(WEB_KEY + '.bak'));
     if (backup) {
-      loadError = 'Основной файл данных повреждён, восстановлена резервная копия.';
+      loadError = tr('dbRestored');
       return backup;
     }
     return emptyDb();
@@ -67,7 +68,7 @@ export async function loadDb() {
 
   const backup = parseDb(await readText(DB_BAK_PATH));
   if (backup) {
-    loadError = 'Основной файл данных повреждён, восстановлена резервная копия.';
+    loadError = tr('dbRestored');
     return backup;
   }
   return emptyDb();

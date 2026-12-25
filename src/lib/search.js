@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { DOC_TYPES } from './constants.js';
 import { typeLabel, folderPath } from './model.js';
 
@@ -42,7 +43,7 @@ export function groupByType(db, docs, folders = []) {
   const groups = [];
   const pinned = docs.filter((d) => d.pinned);
   if (pinned.length) {
-    groups.push({ typeId: PINNED_GROUP, label: 'Важное', items: sortDocuments(pinned), folders: [] });
+    groups.push({ typeId: PINNED_GROUP, label: tr('important'), items: sortDocuments(pinned), folders: [] });
   }
 
   // Документ из несуществующей папки остаётся виден в корне раздела.
@@ -69,7 +70,7 @@ export function groupByType(db, docs, folders = []) {
       other.items = sortDocuments([...other.items, ...orphans]);
       other.folders = [...other.folders, ...orphanFolders];
     } else {
-      groups.push({ typeId: 'other', label: 'Другое', items: sortDocuments(orphans), folders: orphanFolders });
+      groups.push({ typeId: 'other', label: tr('type_other'), items: sortDocuments(orphans), folders: orphanFolders });
     }
   }
 

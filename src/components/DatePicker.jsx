@@ -1,12 +1,7 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
-
-const MONTHS = [
-  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
-];
-const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 const YEAR_FROM = 1950;
 const YEAR_TO = 2100;
@@ -26,7 +21,9 @@ export function formatIsoDate(iso) {
  * Свой календарь вместо системного выбора даты: в цветах приложения.
  * Шторка внутри открывается поверх, значение отдаётся строкой ISO.
  */
-export default function DatePicker({ value, title = 'Срок действия', onPick, onClose }) {
+export default function DatePicker({ value, title = tr('expiryTitle'), onPick, onClose }) {
+  const MONTHS = tr('months').split(',');
+  const WEEKDAYS = tr('weekdays').split(',');
   const today = new Date();
   const start = value ? new Date(`${value.slice(0, 10)}T00:00:00`) : today;
   const [year, setYear] = useState(start.getFullYear());
@@ -62,14 +59,14 @@ export default function DatePicker({ value, title = 'Срок действия',
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="cal-head">
-        <button type="button" className="icon-btn" onClick={() => shift(-1)} aria-label="Предыдущий месяц">
+        <button type="button" className="icon-btn" onClick={() => shift(-1)} aria-label={tr('prevMonth')}>
           <Icon name="back" size={20} />
         </button>
         <button type="button" className="cal-title cal-title-btn" onClick={() => setChoosingYm((v) => !v)}>
           {MONTHS[month]} {year}
           <Icon name={choosingYm ? 'up' : 'down'} size={16} />
         </button>
-        <button type="button" className="icon-btn" onClick={() => shift(1)} aria-label="Следующий месяц">
+        <button type="button" className="icon-btn" onClick={() => shift(1)} aria-label={tr('nextMonth')}>
           <Icon name="chevron" size={20} />
         </button>
       </div>
@@ -105,11 +102,11 @@ export default function DatePicker({ value, title = 'Срок действия',
       )}
 
       <div className="sheet-actions">
-        <button type="button" className="btn btn-ghost" onClick={onClose}>Отмена</button>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>{tr('cancel')}</button>
         {choosingYm ? (
-          <button type="button" className="btn btn-primary" onClick={() => setChoosingYm(false)}>Готово</button>
+          <button type="button" className="btn btn-primary" onClick={() => setChoosingYm(false)}>{tr('ok')}</button>
         ) : (
-          <button type="button" className="btn btn-primary" onClick={() => onPick(todayIso)}>Сегодня</button>
+          <button type="button" className="btn btn-primary" onClick={() => onPick(todayIso)}>{tr('today')}</button>
         )}
       </div>
     </Sheet>

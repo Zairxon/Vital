@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 import { loadDb, saveDb } from './db.js';
 import { readBlob, restoreBlob } from './files.js';
@@ -67,7 +68,7 @@ export async function importZip(blob) {
   try {
     unzipped = unzipSync(bytes);
   } catch {
-    throw new Error('Файл повреждён или это не резервная копия Vital.');
+    throw new Error(tr('badBackup'));
   }
 
   let parsed = null;
@@ -77,7 +78,7 @@ export async function importZip(blob) {
     parsed = null;
   }
   if (!validateBackup(parsed)) {
-    throw new Error('Файл повреждён или это не резервная копия Vital.');
+    throw new Error(tr('badBackup'));
   }
 
   const safety = await exportZip();
@@ -94,8 +95,8 @@ export async function importZip(blob) {
     }
     throw new Error(
       rolledBack
-        ? 'Не удалось восстановить резервную копию. Прежние данные не пострадали.'
-        : 'Не удалось восстановить резервную копию, и откат тоже не удался. Проверьте данные в приложении.'
+        ? tr('restoreSafe')
+        : tr('restoreBroken')
     );
   }
 }

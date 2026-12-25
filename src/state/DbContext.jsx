@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { loadDb, saveDb, lastLoadError } from '../lib/db.js';
 import { deleteBlobs } from '../lib/files.js';
@@ -43,7 +44,7 @@ export function DbProvider({ children }) {
     const commit = (next, orphanFileIds = []) => {
       dbRef.current = next;
       setDb(next);
-      saveDb(next).catch(() => setWarning('Не удалось сохранить изменения на диск.'));
+      saveDb(next).catch(() => setWarning(tr('saveFail')));
       if (orphanFileIds.length) deleteBlobs(orphanFileIds);
       return next;
     };

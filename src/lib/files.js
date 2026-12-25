@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { newId } from './ids.js';
 import { isNative, FILES_DIR, ROOT_DIR } from './platform.js';
 
@@ -259,14 +260,14 @@ export async function openInApp(target, appId) {
  * (Telegram, WhatsApp, почта, «Сохранить в файлы»). В браузере — Web Share API,
  * а если браузер его не умеет — скачивание файлов по одному.
  */
-export async function shareFiles(pages, title = 'Документ') {
+export async function shareFiles(pages, title = tr('documentWordOne')) {
   if (!pages.length) return;
 
   if (isNative()) {
     const uris = [];
     for (const page of pages) uris.push(await namedUri(page));
     const { Share } = await import('@capacitor/share');
-    await Share.share({ title, files: uris, dialogTitle: 'Отправить' });
+    await Share.share({ title, files: uris, dialogTitle: tr('send') });
     return;
   }
 
@@ -305,7 +306,7 @@ export async function shareBlob(blob, filename, title) {
     });
     const { uri } = await Filesystem.getUri({ path: filename, directory: Directory.Cache });
     const { Share } = await import('@capacitor/share');
-    await Share.share({ title, files: [uri], dialogTitle: 'Сохранить резервную копию' });
+    await Share.share({ title, files: [uri], dialogTitle: tr('saveBackup') });
     return;
   }
 
@@ -323,9 +324,9 @@ export async function shareBlob(blob, filename, title) {
 }
 
 export function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} Б`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} КБ`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} МБ`;
+  if (bytes < 1024) return `${bytes} ${tr('unitB')}`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} ${tr('unitKB')}`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} ${tr('unitMB')}`;
 }
 
 export { ROOT_DIR };

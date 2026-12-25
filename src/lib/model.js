@@ -1,3 +1,4 @@
+import { tr } from './strings.js';
 import { newId } from './ids.js';
 import { DOC_TYPES, FALLBACK_TYPE } from './constants.js';
 
@@ -207,7 +208,7 @@ export function addCustomType(db, label) {
 
 export function allTypes(db) {
   const names = db.typeNames || {};
-  return [...DOC_TYPES, ...(db.customTypes || [])]
+  return [...DOC_TYPES.map((t) => ({ ...t, label: tr(`type_${t.id}`) })), ...(db.customTypes || [])]
     .map((t) => (names[t.id] ? { ...t, label: names[t.id] } : t));
 }
 
@@ -215,7 +216,7 @@ export function allTypes(db) {
 export function renameType(db, typeId, label) {
   const typeNames = { ...(db.typeNames || {}) };
   const name = String(label || '').trim();
-  const original = [...DOC_TYPES, ...(db.customTypes || [])].find((t) => t.id === typeId);
+  const original = allTypes({ ...db, typeNames: {} }).find((t) => t.id === typeId);
   if (name && name !== original?.label) typeNames[typeId] = name;
   else delete typeNames[typeId];
   return { ...db, typeNames };
@@ -224,7 +225,7 @@ export function renameType(db, typeId, label) {
 export function typeLabel(db, typeId) {
   const found = allTypes(db).find((t) => t.id === typeId);
   if (found) return found.label;
-  return DOC_TYPES.find((t) => t.id === FALLBACK_TYPE).label;
+  return tr(`type_${FALLBACK_TYPE}`);
 }
 
 // ── Папки ──────────────────────────────────────────────────────────────

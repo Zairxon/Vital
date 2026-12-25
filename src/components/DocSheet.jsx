@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -59,8 +60,8 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   const types = useMemo(() => allTypes(db), [db]);
   const canSave = title.trim().length > 0 && (type !== NEW_TYPE || newType.trim().length > 0);
   const typeLabel = type === NEW_TYPE
-    ? 'Свой тип…'
-    : (types.find((t) => t.id === type)?.label || 'Выберите тип');
+    ? tr('ownTypeDots')
+    : (types.find((t) => t.id === type)?.label || tr('chooseType'));
 
   function removePage(index) {
     setPages((prev) => prev.filter((_, i) => i !== index));
@@ -117,8 +118,8 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       // Записанное до ошибки убираем — в базе этих страниц всё равно нет.
       await deleteBlobs(written);
       setError(e?.message?.includes('space') || e?.name === 'QuotaExceededError'
-        ? 'Не хватает места в телефоне. Освободите место и попробуйте снова.'
-        : 'Не удалось сохранить документ. Попробуйте ещё раз.');
+        ? tr('noSpace')
+        : tr('docSaveFail'));
       setBusy(false);
     }
   }
@@ -157,7 +158,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
   if (pickingType) {
     return (
-      <Sheet title="Тип документа" onClose={() => setPickingType(false)}>
+      <Sheet title={tr('docType')} onClose={() => setPickingType(false)}>
         <div className="type-picker-list">
           {types.map((t) => (
             <button
@@ -175,7 +176,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             onClick={() => { setType(NEW_TYPE); setPickingType(false); }}
           >
             <span className="type-picker-icon"><Icon name="plus" size={16} /></span>
-            <span className="type-picker-label">Свой тип…</span>
+            <span className="type-picker-label">{tr('ownTypeDots')}</span>
           </button>
         </div>
       </Sheet>
@@ -183,7 +184,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   }
 
   return (
-    <Sheet title={doc ? 'Изменить документ' : 'Новый документ'} onClose={busy ? () => {} : onClose}>
+    <Sheet title={doc ? tr('editDocument') : tr('newDocument')} onClose={busy ? () => {} : onClose}>
       {pages.length > 0 && (
         <div className="page-grid">
           {pages.map((item, i) => (
@@ -195,7 +196,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
                 : (item.page.kind === PAGE_KINDS.IMAGE
                   ? <Thumb fileId={item.page.thumbId || item.page.fileId} style={{ width: '100%', height: '100%' }} />
                   : <FileTile name={item.page.name} size={item.page.size} />)}
-              <button className="page-tile-remove" onClick={() => removePage(i)} aria-label="Убрать страницу">
+              <button className="page-tile-remove" onClick={() => removePage(i)} aria-label={tr('removePage')}>
                 <Icon name="close" size={13} />
               </button>
             </div>
@@ -204,7 +205,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       )}
 
       <div className="field">
-        <label htmlFor="doc-type-btn">Тип документа</label>
+        <label htmlFor="doc-type-btn">{tr('docType')}</label>
         <button
           id="doc-type-btn"
           type="button"
@@ -218,15 +219,15 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       {type === NEW_TYPE && (
         <div className="field">
-          <label htmlFor="doc-newtype">Название типа</label>
-          <input id="doc-newtype" value={newType} placeholder="Например, Загранпаспорт"
+          <label htmlFor="doc-newtype">{tr('typeName')}</label>
+          <input id="doc-newtype" value={newType} placeholder={tr('typeExample')}
             onChange={(e) => setNewType(e.target.value)} />
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="doc-title">Название</label>
-        <input id="doc-title" value={title} placeholder="Например, Паспорт AA1234567"
+        <label htmlFor="doc-title">{tr('docName')}</label>
+        <input id="doc-title" value={title} placeholder={tr('docNameExample')}
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 
@@ -253,7 +254,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       </div>
 
       <div className="field">
-        <label htmlFor="doc-note-0">Заметки</label>
+        <label htmlFor="doc-note-0">{tr('notes')}</label>
         <SortableList
           handle=".note-grip"
           items={notes.map((text, i) => ({ id: String(i), text, i }))}
@@ -263,10 +264,10 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             <div className="note-row">
               {notes.length > 1 && <span className="note-grip" aria-hidden="true">⠿</span>}
               <input id={`doc-note-${i}`} value={n}
-                placeholder={i === 0 ? 'Например: ЖШШИР: 12345678901234' : 'Например: Адрес: г. Ташкент, ул. Навои, 12'}
+                placeholder={i === 0 ? tr('noteExample1') : tr('noteExample2')}
                 onChange={(e) => setNotes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} />
               {(notes.length > 1 || n) && (
-                <button type="button" className="icon-btn" aria-label="Убрать заметку"
+                <button type="button" className="icon-btn" aria-label={tr('removeNote')}
                   onClick={() => setNotes((prev) => (prev.length > 1 ? prev.filter((_, j) => j !== i) : ['']))}>
                   <Icon name="close" size={18} />
                 </button>
@@ -277,13 +278,13 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
         <button type="button" className="btn btn-ghost btn-block"
           onClick={() => setNotes((prev) => [...prev, ''])}>
           <Icon name="plus" size={16} />
-          Добавить заметку
+          {tr('addNote')}
         </button>
-        <div className="field-hint">Нажатие на заметку копирует её. «Название: значение» — копируется только значение.</div>
+        <div className="field-hint">{tr('noteHint')}</div>
       </div>
 
       <div className="field">
-        <label htmlFor="doc-expiry">Срок действия</label>
+        <label htmlFor="doc-expiry">{tr('expiryTitle')}</label>
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
           <button
             id="doc-expiry"
@@ -291,20 +292,20 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             className="date-field"
             onClick={() => setPickingDate(true)}
           >
-            {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">Выбрать дату</span>}
+            {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">{tr('pickDate')}</span>}
           </button>
           {expiryDate && (
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => setExpiryDate('')}
-              aria-label="Убрать срок действия"
+              aria-label={tr('removeExpiry')}
             >
               <Icon name="close" size={16} />
             </button>
           )}
         </div>
-        <div className="field-hint">Необязательно. Напомним за 90, 60, 30 и 7 дней.</div>
+        <div className="field-hint">{tr('expiryHint')}</div>
       </div>
 
       {error && (
@@ -312,16 +313,16 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       )}
 
       <div className="sheet-actions">
-        <button className="btn btn-ghost" onClick={onClose} disabled={busy}>Отмена</button>
+        <button className="btn btn-ghost" onClick={onClose} disabled={busy}>{tr('cancel')}</button>
         <button className="btn btn-primary" disabled={!canSave || busy} onClick={save}>
-          {busy ? 'Сохраняю…' : 'Сохранить'}
+          {busy ? tr('saving') : tr('save')}
         </button>
       </div>
 
       {doc && (
         <button className="btn btn-danger btn-block" style={{ marginTop: 'var(--space-2)' }}
           onClick={() => setConfirming(true)}>
-          Удалить документ
+          {tr('deleteDocument')}
         </button>
       )}
     </Sheet>

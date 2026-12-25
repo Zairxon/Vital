@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Preferences } from '@capacitor/preferences';
-import { STRINGS } from './strings.js';
+import { STRINGS, setCurrentLang } from './strings.js';
 
 const KEY = 'vital.lang';
 const I18nContext = createContext({ lang: 'ru', setLang: () => {}, t: (k) => k });
@@ -25,6 +25,8 @@ export function I18nProvider({ children }) {
     setLangState(next);
     Preferences.set({ key: KEY, value: next });
   }, []);
+
+  setCurrentLang(lang); // до отрисовки детей, чтобы библиотеки уже знали язык
 
   const value = useMemo(() => ({
     lang, setLang, t: (k) => STRINGS[lang]?.[k] ?? STRINGS.ru[k] ?? k,

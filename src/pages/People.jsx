@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
@@ -41,7 +42,7 @@ export default function People() {
             <div className="hero-title">Vital</div>
             <div className="hero-sub">
               {people.length === 0
-                ? 'Документы семьи под замком'
+                ? tr('familyLocked')
                 : `${people.length} ${peopleWord(people.length)} · ${db.documents.length} ${documentWord(db.documents.length)}`}
             </div>
           </div>
@@ -49,13 +50,13 @@ export default function People() {
             <button
               className={`icon-btn ${reordering ? 'is-active' : ''}`}
               onClick={() => setReordering((v) => !v)}
-              aria-label="Изменить порядок"
+              aria-label={tr('changeOrder')}
             >
               <Icon name={reordering ? 'close' : 'up'} size={20} />
             </button>
           )}
           {!searching && !reordering && (
-            <button className="icon-btn" onClick={() => navigate('/settings')} aria-label="Настройки">
+            <button className="icon-btn" onClick={() => navigate('/settings')} aria-label={tr('settings')}>
               <Icon name="settings" size={20} />
             </button>
           )}
@@ -65,7 +66,7 @@ export default function People() {
             <span className="search-icon"><Icon name="search" size={18} /></span>
             <input
               value={query}
-              placeholder="Найти документ или человека"
+              placeholder={tr('searchHint')}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
@@ -77,7 +78,7 @@ export default function People() {
       {warning && (
         <div className="banner">
           <span style={{ flex: 1 }}>{warning}</span>
-          <button onClick={actions.dismissWarning} aria-label="Скрыть"><Icon name="close" size={16} /></button>
+          <button onClick={actions.dismissWarning} aria-label={tr('hide')}><Icon name="close" size={16} /></button>
         </div>
       )}
 
@@ -85,7 +86,7 @@ export default function People() {
         <div className="expiry-notice">
           <div className="expiry-notice-title">
             <Icon name="warning" size={16} />
-            Истекают документы ({expiring.length})
+            {tr('expiringDocs')} ({expiring.length})
           </div>
           {expiring.slice(0, 3).map(({ doc, person, days }) => (
             <button key={doc.id} className="expiry-notice-row" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
@@ -104,8 +105,8 @@ export default function People() {
         {searching ? (
           results.length === 0 ? (
             <div className="empty">
-              <div className="empty-title">Ничего не найдено</div>
-              <div className="empty-text">Попробуйте другое слово — имя, тип или номер документа.</div>
+              <div className="empty-title">{tr('nothingFound')}</div>
+              <div className="empty-text">{tr('nothingFoundText')}</div>
             </div>
           ) : (
             results.map(({ doc, person }) => (
@@ -124,10 +125,9 @@ export default function People() {
         ) : people.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">👤</div>
-            <div className="empty-title">Пока никого нет</div>
+            <div className="empty-title">{tr('nobody')}</div>
             <div className="empty-text">
-              Добавьте первого человека — себя или родителей,<br />
-              а потом загрузите его документы.
+              {tr('nobodyText')}
             </div>
           </div>
         ) : (
@@ -145,16 +145,16 @@ export default function People() {
                   <div className="person-name">{person.name}</div>
                   {person.relation && <div className="person-meta">{person.relation}</div>}
                   <div className="person-chips">
-                    <span className="person-chip">{count === 0 ? 'Нет документов' : `${count} ${documentWord(count)}`}</span>
-                    {urgent > 0 && <span className="person-chip is-urgent">Срок: {urgent}</span>}
+                    <span className="person-chip">{count === 0 ? tr('noDocsCap') : `${count} ${documentWord(count)}`}</span>
+                    {urgent > 0 && <span className="person-chip is-urgent">{tr('expiringCount', { n: urgent })}</span>}
                   </div>
                 </div>
                 {reordering ? (
                   <div className="reorder-btns">
-                    <button disabled={i === 0} onClick={() => actions.movePerson(person.id, -1)} aria-label="Выше">
+                    <button disabled={i === 0} onClick={() => actions.movePerson(person.id, -1)} aria-label={tr('moveUp')}>
                       <Icon name="up" size={16} />
                     </button>
-                    <button disabled={i === people.length - 1} onClick={() => actions.movePerson(person.id, 1)} aria-label="Ниже">
+                    <button disabled={i === people.length - 1} onClick={() => actions.movePerson(person.id, 1)} aria-label={tr('moveDown')}>
                       <Icon name="down" size={16} />
                     </button>
                   </div>
@@ -170,7 +170,7 @@ export default function People() {
       {!searching && !reordering && (
         <button className="fab" onClick={() => setEditing('new')}>
           <Icon name="plus" size={20} />
-          Человек
+          {tr('personCap')}
         </button>
       )}
 

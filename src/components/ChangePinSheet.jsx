@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
@@ -36,7 +37,7 @@ export default function ChangePinSheet({ onClose }) {
     if (step === 'current') {
       const ok = await checkPin(pin);
       reset();
-      if (!ok) { setError('Неверный PIN.'); return; }
+      if (!ok) { setError(tr('wrongPin')); return; }
       setStep('new');
       return;
     }
@@ -49,7 +50,7 @@ export default function ChangePinSheet({ onClose }) {
     // confirm
     reset();
     if (pin !== newPin) {
-      setError('PIN не совпадает. Начните заново.');
+      setError(tr('pinRestart'));
       setNewPin('');
       setStep('new');
       return;
@@ -58,7 +59,7 @@ export default function ChangePinSheet({ onClose }) {
     onClose(true);
   }
 
-  const title = step === 'current' ? 'Текущий PIN' : step === 'new' ? 'Новый PIN' : 'Повторите новый PIN';
+  const title = step === 'current' ? tr('currentPin') : step === 'new' ? tr('newPin') : tr('repeatNewPin');
 
   return (
     <Sheet title={title} onClose={() => onClose(false)}>
@@ -77,7 +78,7 @@ export default function ChangePinSheet({ onClose }) {
               key={i}
               className="lock-key"
               onClick={() => press(key)}
-              aria-label={key === 'del' ? 'Стереть' : key}
+              aria-label={key === 'del' ? tr('erase') : key}
             >
               {key === 'del' ? <Icon name="back" size={20} /> : key}
             </button>

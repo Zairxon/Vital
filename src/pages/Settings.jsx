@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
@@ -141,7 +142,7 @@ export default function Settings() {
         {error && (
           <div className="banner">
             <span style={{ flex: 1 }}>{error}</span>
-            <button onClick={() => setError(null)} aria-label="Скрыть"><Icon name="close" size={16} /></button>
+            <button onClick={() => setError(null)} aria-label={tr('hide')}><Icon name="close" size={16} /></button>
           </div>
         )}
         {pinChanged && (

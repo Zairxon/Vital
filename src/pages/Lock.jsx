@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import { hasPin, setPin, checkPin, nextDelayMs, canUseBiometric, unlockByBiometric, isBiometricEnabled } from '../lib/auth.js';
 import Icon from '../components/Icon.jsx';
@@ -79,7 +80,7 @@ export default function Lock({ onUnlock }) {
 
     if (mode === 'confirm') {
       if (pin !== firstPin) {
-        fail('PIN не совпадает. Попробуйте снова.');
+        fail(tr('pinMismatch'));
         setMode('setup');
         setFirstPin('');
         return;
@@ -99,7 +100,7 @@ export default function Lock({ onUnlock }) {
     setFailCount(nextCount);
     const delay = nextDelayMs(nextCount);
     if (delay > 0) setWaitUntil(Date.now() + delay);
-    fail(delay > 0 ? 'Слишком много попыток. Подождите.' : 'Неверный PIN.');
+    fail(delay > 0 ? tr('tooMany') : tr('wrongPin'));
   }
 
   function fail(message) {
@@ -112,7 +113,7 @@ export default function Lock({ onUnlock }) {
 
   if (!mode) return <div className="screen" />;
 
-  const title = mode === 'setup' ? 'Придумайте PIN' : mode === 'confirm' ? 'Повторите PIN' : 'Введите PIN';
+  const title = mode === 'setup' ? tr('createPin') : mode === 'confirm' ? tr('repeatPin') : tr('enterPin');
 
   return (
     <div className="screen lock-screen">
@@ -127,7 +128,7 @@ export default function Lock({ onUnlock }) {
         </div>
 
         {error && <div className="lock-error">{error}</div>}
-        {locked && <div className="lock-error">Повторите через {Math.ceil(waitingMs / 1000)} с</div>}
+        {locked && <div className="lock-error">{tr('retryIn', { n: Math.ceil(waitingMs / 1000) })}</div>}
 
         <div className="lock-pad">
           {KEYS.map((key, i) => (
@@ -137,7 +138,7 @@ export default function Lock({ onUnlock }) {
                 className="lock-key"
                 disabled={locked}
                 onClick={() => press(key)}
-                aria-label={key === 'del' ? 'Стереть' : key}
+                aria-label={key === 'del' ? tr('erase') : key}
               >
                 {key === 'del' ? <Icon name="back" size={20} /> : key}
               </button>
@@ -148,7 +149,7 @@ export default function Lock({ onUnlock }) {
         {mode === 'enter' && biometricAvailable && (
           <button className="lock-biometric" onClick={tryBiometric} disabled={locked}>
             <Icon name="fingerprint" size={26} />
-            По отпечатку
+            {tr('byFinger')}
           </button>
         )}
       </div>

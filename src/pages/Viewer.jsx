@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
@@ -137,7 +138,7 @@ export default function Viewer() {
       // Отмену в системном листе «Поделиться» пользователь видит сам —
       // показывать ошибку в этом случае не нужно.
       if (e?.name !== 'AbortError') {
-        setShareError('Не удалось отправить файл. Попробуйте ещё раз.');
+        setShareError(tr('sendFail'));
       }
     } finally {
       setShareBusy(false);
@@ -147,7 +148,7 @@ export default function Viewer() {
   return (
     <div className="viewer">
       <div className="viewer-top">
-        <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)} aria-label="Назад">
+        <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)} aria-label={tr('back')}>
           <Icon name="back" />
         </button>
         <div className="viewer-counter">
@@ -159,7 +160,7 @@ export default function Viewer() {
           className={`icon-btn ${doc.pinned ? 'is-active' : ''}`}
           style={{ color: doc.pinned ? 'var(--accent)' : '#fff' }}
           onClick={() => actions.togglePin(doc.id)}
-          aria-label={doc.pinned ? 'Открепить' : 'Закрепить'}
+          aria-label={doc.pinned ? tr('unpin') : tr('pin')}
         >
           <Icon name="star" filled={doc.pinned} />
         </button>
@@ -176,7 +177,7 @@ export default function Viewer() {
         {!page ? (
           <div className="viewer-external">
             <Icon name="file" size={40} />
-            <div>В документе нет страниц. Добавьте их через «Изменить».</div>
+            <div>{tr('noPagesText')}</div>
           </div>
         ) : page.kind === PAGE_KINDS.IMAGE ? (
           <ZoomImage key={page.fileId} fileId={page.fileId} alt={doc.title} onSwipe={step} />
@@ -223,7 +224,7 @@ export default function Viewer() {
       <div className="viewer-bottom">
         <button className="viewer-action" disabled={shareBusy} onClick={share}>
           <Icon name="share" size={20} />
-          {shareBusy ? 'Отправляю…' : 'Отправить'}
+          {shareBusy ? tr('sending') : tr('send')}
         </button>
         <button className="viewer-action" onClick={() => setMoving(true)}>
           <Icon name="chevron" size={20} />
@@ -231,11 +232,11 @@ export default function Viewer() {
         </button>
         <button className="viewer-action" onClick={() => setEditing(true)}>
           <Icon name="edit" size={20} />
-          Изменить
+          {tr('edit')}
         </button>
         <button className="viewer-action" style={{ color: '#E08B72' }} onClick={() => setEditing('remove')}>
           <Icon name="trash" size={20} />
-          Удалить
+          {tr('delete')}
         </button>
       </div>
 
@@ -299,7 +300,7 @@ function NavArrow({ side, disabled, onClick }) {
   return (
     <button
       onClick={onClick}
-      aria-label={side === 'left' ? 'Предыдущая страница' : 'Следующая страница'}
+      aria-label={side === 'left' ? tr('prevPage') : tr('nextPage')}
       style={{
         position: 'absolute', top: '50%', [side]: 8, transform: 'translateY(-50%)',
         width: 40, height: 40, borderRadius: '50%', background: 'rgba(0,0,0,.45)',

@@ -1,3 +1,4 @@
+import { tr } from '../lib/strings.js';
 import { useEffect, useState } from 'react';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { getDisplayUrl } from '../lib/files.js';
@@ -29,16 +30,16 @@ export default function ZoomImage({ fileId, alt, onSwipe, onScaleChange }) {
       <div className="viewer-external">
         <Icon name="image" size={40} />
         <div>
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Файл не найден</div>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>{tr('fileMissing')}</div>
           <div style={{ fontSize: 'var(--text-sm)', opacity: .7 }}>
-            Похоже, его удалили из памяти телефона.<br />Замените страницу через «Изменить».
+            {tr('fileMissingText')}
           </div>
         </div>
       </div>
     );
   }
 
-  if (!url) return <div className="viewer-external" style={{ opacity: .6 }}>Загрузка…</div>;
+  if (!url) return <div className="viewer-external" style={{ opacity: .6 }}>{tr('loading')}</div>;
 
   return (
     <div
