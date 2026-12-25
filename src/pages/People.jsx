@@ -1,4 +1,5 @@
 import CopyNotes from '../components/CopyNote.jsx';
+import { DocThumb } from '../components/DocCard.jsx';
 import { cardNote } from '../lib/fields.js';
 import { tr } from '../lib/strings.js';
 import { useEffect, useState } from 'react';
@@ -6,7 +7,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { peopleSorted, searchDocuments } from '../lib/search.js';
 import { documentsOf, typeLabel } from '../lib/model.js';
-import { PAGE_KINDS } from '../lib/constants.js';
 import { registerBackHandler } from '../lib/backButton.js';
 import { expiringDocuments, expiryLabel } from '../lib/expiry.js';
 import UpdateBanner from "../components/UpdateBanner.jsx";
@@ -113,7 +113,7 @@ export default function People() {
           ) : (
             results.map(({ doc, person }) => (
               <button key={doc.id} className="doc-card" onClick={() => navigate(`/doc/${doc.id}`, { state: { autoOpen: true } })}>
-                <ResultThumb doc={doc} />
+                <DocThumb doc={doc} />
                 <div className="doc-info">
                   <div className="doc-title">{doc.title}</div>
                   <div className="doc-meta">
@@ -189,18 +189,6 @@ export default function People() {
           onClose={() => setEditing(null)}
         />
       )}
-    </div>
-  );
-}
-
-function ResultThumb({ doc }) {
-  const first = doc.pages[0];
-  if (first?.kind === PAGE_KINDS.IMAGE) {
-    return <Thumb className="doc-thumb" fileId={first.thumbId || first.fileId} alt={doc.title} fallbackIcon="image" />;
-  }
-  return (
-    <div className="doc-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
-      <Icon name="file" size={22} />
     </div>
   );
 }

@@ -6,19 +6,16 @@ import CopyNotes from './CopyNote.jsx';
 import { cardNote } from '../lib/fields.js';
 import Icon from './Icon.jsx';
 import Thumb from './Thumb.jsx';
+import { FileThumb } from './FilePreview.jsx';
 import ExpiryBadge from './ExpiryBadge.jsx';
 
-function DocThumb({ doc }) {
+export function DocThumb({ doc }) {
   const first = doc.pages[0];
   if (!first) return <div className="doc-thumb" />;
   if (first.kind === PAGE_KINDS.IMAGE) {
     return <Thumb className="doc-thumb" fileId={first.thumbId || first.fileId} alt={doc.title} fallbackIcon="image" />;
   }
-  return (
-    <div className="doc-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="file" size={22} />
-    </div>
-  );
+  return <FileThumb className="doc-thumb" page={first} />;
 }
 
 /** Карточка документа в списке раздела или папки. */

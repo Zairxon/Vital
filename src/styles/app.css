@@ -708,3 +708,16 @@
 
 .trash-item { margin-bottom: 12px; }
 .trash-actions { display: flex; gap: 8px; padding: 12px 14px; flex-wrap: wrap; }
+
+/* PDF и Word картинкой */
+.file-pages { position: absolute; inset: 0; overflow: auto; }
+.file-pages-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; opacity: .6; }
+.file-sheets { display: flex; flex-direction: column; gap: 8px; padding: 0 0 8px; }
+.file-sheets canvas { display: block; width: 100%; background: #fff; }
+.file-sheets section { background: #fff; color: #000; margin-bottom: 8px; zoom: var(--fit, 1); box-sizing: border-box; }
+.file-sheets.is-zoomed { width: 250%; }
+.file-sheets.is-zoomed section { zoom: calc(var(--fit, 1) * 2.5); }
+.file-thumb { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.file-thumb-mini { position: absolute; inset: 0; overflow: hidden; pointer-events: none; text-align: left; }
+.file-thumb-mini section { background: #fff; color: #000; box-sizing: border-box; }
+.file-open { position: absolute; right: 12px; bottom: 12px; }
