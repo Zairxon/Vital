@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
+import { useI18n } from '../lib/i18n.jsx';
 import Icon from './Icon.jsx';
 import Thumb from './Thumb.jsx';
 import AvatarCropper from './AvatarCropper.jsx';
@@ -12,6 +13,7 @@ import { pickFromGallery, takePhoto } from '../lib/pick.js';
  * на диске не остаётся лишних файлов.
  */
 export default function PersonSheet({ person, docCount = 0, onSave, onRemove, onClose }) {
+  const { t } = useI18n();
   const [name, setName] = useState(person?.name || '');
   const [relation, setRelation] = useState(person?.relation || '');
   const [avatarFileId, setAvatarFileId] = useState(person?.avatarFileId || null);
@@ -93,8 +95,8 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
   if (confirming) {
     return (
       <Confirm
-        title="Удалить человека?"
-        text={`${person.name} и все его документы (${docCount}) будут удалены. Файлы будут стёрты без возможности восстановить.`}
+        title={t('deletePersonTitle')}
+        text={t('deletePersonText').replace('{name}', person.name).replace('{n}', docCount)}
         onConfirm={onRemove}
         onClose={onClose}
       />

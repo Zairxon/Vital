@@ -24,6 +24,7 @@ export function parseDb(text) {
     documents: raw.documents,
     customTypes: Array.isArray(raw.customTypes) ? raw.customTypes : [],
     folders: Array.isArray(raw.folders) ? raw.folders : [],
+    trash: Array.isArray(raw.trash) ? raw.trash : [],
     typeNames: raw.typeNames && typeof raw.typeNames === 'object' ? raw.typeNames : {},
   };
 }

@@ -705,3 +705,6 @@
 .sheet .sheet-actions .btn-ghost { background: #fff; color: #0C4A3B; border: 1px solid #BFE3D6; }
 .sheet .btn-primary:disabled { opacity: 1; background: #A9C7BD; color: #fff; }
 .sheet .source-item .source-icon { background: #fff; color: #0C4A3B; }
+
+.trash-item { margin-bottom: 12px; }
+.trash-actions { display: flex; gap: 8px; padding: 12px 14px; flex-wrap: wrap; }

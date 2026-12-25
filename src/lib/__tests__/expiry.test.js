@@ -26,7 +26,7 @@ describe('expiryStatus', () => {
   });
 
   it('далёкий срок — ok', () => {
-    expect(expiryStatus(new Date(NOW + 30 * DAY).toISOString(), NOW)).toBe('ok');
+    expect(expiryStatus(new Date(NOW + 90 * DAY).toISOString(), NOW)).toBe('ok');
   });
 
   it(`ровно ${EXPIRY_WARNING_DAYS} дней — soon`, () => {

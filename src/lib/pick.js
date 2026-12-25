@@ -76,12 +76,12 @@ export async function pickFiles() {
 /** Выбрать один ZIP-файл — резервную копию для восстановления. */
 export async function pickZipFile() {
   if (!isNative()) {
-    const picked = await pickViaInput({ accept: '.zip,application/zip,application/x-zip-compressed' });
+    const picked = await pickViaInput({ accept: '.zip,.vital,application/zip,application/x-zip-compressed,application/octet-stream' });
     return picked[0] || null;
   }
 
   const { FilePicker } = await import('@capawesome/capacitor-file-picker');
-  const result = await FilePicker.pickFiles({ types: ['application/zip'], readData: true });
+  const result = await FilePicker.pickFiles({ readData: true });
   const file = result.files?.[0];
   if (!file) return null;
   const bytes = Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0));

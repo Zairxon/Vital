@@ -5,7 +5,7 @@ import { DOC_TYPES, FALLBACK_TYPE } from './constants.js';
  * Чистые функции над базой. Каждая возвращает новый объект и не трогает
  * переданный — состояние в React меняется только заменой ссылки.
  *
- * Db = { version, people[], documents[], customTypes[], folders[], typeNames{} }
+ * Db = { version, people[], documents[], customTypes[], folders[], typeNames{}, trash[] }
  * Folder = { id, personId, type, parentId|null, name, order, createdAt } — папка внутри раздела (типа), может быть вложенной
  * Person = { id, name, relation, avatarFileId, order, createdAt }
  * Document = { id, personId, type, title, note, expiryDate, pinned, order, createdAt, pages[] }
@@ -15,7 +15,7 @@ import { DOC_TYPES, FALLBACK_TYPE } from './constants.js';
 export const DB_VERSION = 1;
 
 export function emptyDb() {
-  return { version: DB_VERSION, people: [], documents: [], customTypes: [], folders: [] };
+  return { version: DB_VERSION, people: [], documents: [], customTypes: [], folders: [], trash: [] };
 }
 
 /** Все файлы документа: сами страницы и их миниатюры. */
@@ -53,12 +53,11 @@ export function updatePerson(db, id, patch) {
   };
 }
 
-/** Удаляет человека и все его документы. Файлы стирает вызывающий код. */
-export function removePerson(db, id) {
+/** Удаляет человека. Его документы уходят в корзину вместе с именем владельца. */
+export function removePerson(db, id, now = Date.now()) {
   const doomed = db.documents.filter((d) => d.personId === id);
-  const orphanFileIds = doomed.flatMap(filesOfDocument);
   const person = db.people.find((p) => p.id === id);
-  if (person?.avatarFileId) orphanFileIds.push(person.avatarFileId);
+  const orphanFileIds = person?.avatarFileId ? [person.avatarFileId] : [];
 
   return {
     db: {
@@ -66,6 +65,7 @@ export function removePerson(db, id) {
       people: renumber(db.people.filter((p) => p.id !== id)),
       documents: db.documents.filter((d) => d.personId !== id),
       folders: (db.folders || []).filter((f) => f.personId !== id),
+      trash: [...(db.trash || []), ...doomed.map((d) => trashed(d, person, now))],
     },
     orphanFileIds,
   };
@@ -139,13 +139,56 @@ export function reorderDocuments(db, ids) {
   };
 }
 
-export function removeDocument(db, id) {
+/** Сколько дней документ лежит в корзине, прежде чем стереться. */
+export const TRASH_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function trashed(doc, person, now) {
+  return { ...doc, deletedAt: now, personName: person?.name || '', personRelation: person?.relation || '' };
+}
+
+export function removeDocument(db, id, now = Date.now()) {
   const doc = db.documents.find((d) => d.id === id);
+  if (!doc) return db;
+  const person = db.people.find((p) => p.id === doc.personId);
   return {
-    db: { ...db, documents: db.documents.filter((d) => d.id !== id) },
-    orphanFileIds: doc ? filesOfDocument(doc) : [],
+    ...db,
+    documents: db.documents.filter((d) => d.id !== id),
+    trash: [...(db.trash || []), trashed(doc, person, now)],
   };
 }
+
+/** Вернуть из корзины. Если человека уже нет — он создаётся заново с тем же id. */
+export function restoreDocument(db, id) {
+  const entry = (db.trash || []).find((d) => d.id === id);
+  if (!entry) return db;
+  const { deletedAt, personName, personRelation, ...doc } = entry;
+  let people = db.people;
+  if (!people.some((p) => p.id === doc.personId)) {
+    people = [...people, {
+      id: doc.personId, name: personName, relation: personRelation,
+      avatarFileId: null, order: people.length, createdAt: Date.now(),
+    }];
+  }
+  if (!(db.folders || []).some((f) => f.id === doc.folderId)) doc.folderId = null;
+  return { ...db, people, documents: [...db.documents, doc], trash: db.trash.filter((d) => d.id !== id) };
+}
+
+/** Стереть из корзины навсегда записи, подходящие под условие. */
+function purge(db, match) {
+  const doomed = (db.trash || []).filter(match);
+  if (!doomed.length) return { db, orphanFileIds: [] };
+  return {
+    db: { ...db, trash: db.trash.filter((d) => !match(d)) },
+    orphanFileIds: doomed.flatMap(filesOfDocument),
+  };
+}
+
+export const purgeDocument = (db, id) => purge(db, (d) => d.id === id);
+export const emptyTrash = (db) => purge(db, () => true);
+export const purgeExpired = (db, now = Date.now()) => purge(db, (d) => now - d.deletedAt >= TRASH_DAYS * DAY_MS);
+export const trashDaysLeft = (entry, now = Date.now()) =>
+  Math.max(0, Math.ceil(TRASH_DAYS - (now - entry.deletedAt) / DAY_MS));
 
 export function togglePin(db, id) {
   return {

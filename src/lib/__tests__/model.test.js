@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   emptyDb, addPerson, updatePerson, removePerson, movePerson,
-  addDocument, updateDocument, removeDocument, togglePin, addCustomType,
+  addDocument, updateDocument, removeDocument, togglePin, addCustomType, restoreDocument, purgeExpired, emptyTrash,
   documentsOf, typeLabel, reorderDocuments, renameType, addFolder, removeFolder, folderPath, countInFolder, childFolders,
 } from '../model.js';
 
@@ -39,7 +39,11 @@ describe('люди', () => {
     const res = removePerson(db, pid);
     expect(res.db.people).toHaveLength(0);
     expect(res.db.documents).toHaveLength(0);
-    expect(res.orphanFileIds).toEqual(['f1', 'f1_t']);
+    expect(res.orphanFileIds).toEqual([]);
+    expect(res.db.trash).toHaveLength(1);
+    const back = restoreDocument(res.db, res.db.trash[0].id);
+    expect(back.people.map((p) => p.name)).toEqual(['Сын']);
+    expect(back.documents).toHaveLength(1);
   });
 
   it('меняет порядок людей', () => {
@@ -95,21 +99,22 @@ describe('документы', () => {
     expect(db.documents[0].pinned).toBe(false);
   });
 
-  it('при удалении документа возвращает все его файлы и миниатюры', () => {
+  it('удалённый документ лежит в корзине и восстанавливается', () => {
     let db = addPerson(emptyDb(), { name: 'Я' });
-    db = addDocument(db, { personId: db.people[0].id, type: 'other', title: 'Х', pages: [page('a'), page('b')] });
-    const res = removeDocument(db, db.documents[0].id);
-    expect(res.db.documents).toHaveLength(0);
-    expect(res.orphanFileIds).toEqual(['a', 'a_t', 'b', 'b_t']);
+    db = addDocument(db, { personId: db.people[0].id, type: 'other', title: 'Х', pages: [page('a')] });
+    const gone = removeDocument(db, db.documents[0].id);
+    expect(gone.documents).toHaveLength(0);
+    expect(gone.trash).toHaveLength(1);
+    expect(restoreDocument(gone, gone.trash[0].id).documents[0].title).toBe('Х');
   });
 
-  it('не возвращает пустые идентификаторы, если у страницы нет миниатюры', () => {
+  it('из корзины стирается вместе с файлами через 30 дней', () => {
     let db = addPerson(emptyDb(), { name: 'Я' });
-    db = addDocument(db, {
-      personId: db.people[0].id, type: 'other', title: 'Х',
-      pages: [{ fileId: 'doc1', kind: 'doc', mime: 'application/msword', size: 10, name: 'o.doc' }],
-    });
-    expect(removeDocument(db, db.documents[0].id).orphanFileIds).toEqual(['doc1']);
+    db = addDocument(db, { personId: db.people[0].id, type: 'other', title: 'Х', pages: [page('a')] });
+    db = removeDocument(db, db.documents[0].id, 0);
+    expect(purgeExpired(db, 29 * 86400000).orphanFileIds).toEqual([]);
+    expect(purgeExpired(db, 30 * 86400000).orphanFileIds).toEqual(['a', 'a_t']);
+    expect(emptyTrash(db).db.trash).toEqual([]);
   });
 });
 

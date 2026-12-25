@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
+import { useI18n } from '../lib/i18n.jsx';
 import Icon from './Icon.jsx';
 import Thumb from './Thumb.jsx';
 import DatePicker, { formatIsoDate } from './DatePicker.jsx';
@@ -23,6 +24,7 @@ export function kindOf(mime) {
  * сохранении — если модалку закрыли, на диске не остаётся мусора.
  */
 export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, onCreate, onUpdate, onRemove, onAddType, onClose }) {
+  const { t } = useI18n();
   const keyName = picked.find((p) => isKeyFile(p.name))?.name || '';
   const [title, setTitle] = useState(doc?.title || keyName);
   const [type, setType] = useState(doc?.type || defaultType || (keyName ? 'ecp' : 'passport'));
@@ -121,8 +123,8 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   if (confirming) {
     return (
       <Confirm
-        title="Удалить документ?"
-        text={`«${doc.title}» и все его страницы (${doc.pages.length}) будут стёрты без возможности восстановить.`}
+        title={t('deleteDocTitle')}
+        text={t('deleteDocText')}
         onConfirm={onRemove}
         onClose={onClose}
       />

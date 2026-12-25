@@ -19,9 +19,11 @@ export function DbProvider({ children }) {
     let cancelled = false;
     loadDb().then((loaded) => {
       if (cancelled) return;
-      dbRef.current = loaded;
-      setDb(loaded);
+      const { db: clean, orphanFileIds } = model.purgeExpired(loaded);
+      dbRef.current = clean;
+      setDb(clean);
       setWarning(lastLoadError());
+      if (orphanFileIds.length) saveDb(clean).then(() => deleteBlobs(orphanFileIds)).catch(() => {});
     });
     return () => { cancelled = true; };
   }, []);
@@ -59,7 +61,10 @@ export function DbProvider({ children }) {
       addDocument: apply(model.addDocument),
       updateDocument: apply(model.updateDocument),
       reorderDocuments: apply(model.reorderDocuments),
-      removeDocument: applyWithFiles(model.removeDocument),
+      removeDocument: apply(model.removeDocument),
+      restoreDocument: apply(model.restoreDocument),
+      purgeDocument: applyWithFiles(model.purgeDocument),
+      emptyTrash: applyWithFiles(model.emptyTrash),
       togglePin: apply(model.togglePin),
       addCustomType: apply(model.addCustomType),
       renameType: apply(model.renameType),

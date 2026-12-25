@@ -10,6 +10,8 @@ import Person from './pages/Person.jsx';
 import Viewer from './pages/Viewer.jsx';
 import Folder from './pages/Folder.jsx';
 import Settings from './pages/Settings.jsx';
+import Trash from './pages/Trash.jsx';
+import ReminderSync from './components/ReminderSync.jsx';
 
 /**
  * Единственное место, где приложение слушает аппаратную/жестовую кнопку
@@ -58,6 +60,7 @@ function Routed() {
 
   return (
     <>
+      <ReminderSync />
       <BackButtonRouter />
       <Routes>
         <Route path="/" element={<People />} />
@@ -65,6 +68,7 @@ function Routed() {
         <Route path="/folder/:id" element={<Folder />} />
         <Route path="/doc/:id" element={<Viewer />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/trash" element={<Trash />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

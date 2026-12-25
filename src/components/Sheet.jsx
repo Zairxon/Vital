@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { registerBackHandler } from '../lib/backButton.js';
+import { useI18n } from '../lib/i18n.jsx';
 
 /** Шторка снизу — единственный вид модалки в приложении. */
 export default function Sheet({ title, onClose, children }) {
@@ -24,18 +25,19 @@ export default function Sheet({ title, onClose, children }) {
 }
 
 /** Подтверждение необратимого действия. Текст всегда говорит, что пропадёт. */
-export function Confirm({ title, text, confirmLabel = 'Удалить', onConfirm, onClose }) {
+export function Confirm({ title, text, confirmLabel, onConfirm, onClose }) {
+  const { t } = useI18n();
   return (
     <Sheet title={title} onClose={onClose}>
       <p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)', lineHeight: 1.6 }}>{text}</p>
       <div className="sheet-actions">
-        <button className="btn btn-ghost" onClick={onClose}>Отмена</button>
+        <button className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button>
         <button
           className="btn"
           style={{ background: 'var(--danger)', color: '#fff' }}
           onClick={() => { onConfirm(); onClose(); }}
         >
-          {confirmLabel}
+          {confirmLabel || t('delete')}
         </button>
       </div>
     </Sheet>

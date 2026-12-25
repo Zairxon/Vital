@@ -1,6 +1,7 @@
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 import { loadDb, saveDb } from './db.js';
 import { readBlob, restoreBlob } from './files.js';
+import { encryptBytes, decryptBytes, isEncrypted } from './crypto.js';
 
 /**
  * Экспорт и импорт всей базы одним ZIP-файлом: db.json в корне и все
@@ -19,7 +20,7 @@ function referencedFileIds(db) {
   for (const person of db.people) {
     if (person.avatarFileId) ids.add(person.avatarFileId);
   }
-  for (const doc of db.documents) {
+  for (const doc of [...db.documents, ...(db.trash || [])]) {
     for (const page of doc.pages || []) {
       if (page.fileId) ids.add(page.fileId);
       if (page.thumbId) ids.add(page.thumbId);
@@ -96,5 +97,26 @@ export async function importZip(blob) {
         ? 'Не удалось восстановить резервную копию. Прежние данные не пострадали.'
         : 'Не удалось восстановить резервную копию, и откат тоже не удался. Проверьте данные в приложении.'
     );
+  }
+}
+
+/** Копия, закрытая паролем. */
+export async function exportEncrypted(password) {
+  const zip = await exportZip();
+  const bytes = await encryptBytes(new Uint8Array(await zip.arrayBuffer()), password);
+  return new Blob([bytes], { type: 'application/octet-stream' });
+}
+
+export async function needsPassword(blob) {
+  return isEncrypted(new Uint8Array(await blob.slice(0, 32).arrayBuffer()));
+}
+
+/** null — пароль не подошёл. Старые копии без пароля возвращаются как есть. */
+export async function openBackup(blob, password) {
+  try {
+    const bytes = await decryptBytes(new Uint8Array(await blob.arrayBuffer()), password);
+    return new Blob([bytes], { type: 'application/zip' });
+  } catch {
+    return null;
   }
 }

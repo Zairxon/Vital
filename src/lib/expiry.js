@@ -3,7 +3,7 @@
  * type="date"> или Date.toISOString()) — сравнение всегда идёт через
  * миллисекунды, без завязки на часовой пояс отображения.
  */
-export const EXPIRY_WARNING_DAYS = 10;
+export const EXPIRY_WARNING_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -6,7 +6,9 @@ import {
   isScreenshotBlockEnabled, setScreenshotBlockEnabled,
 } from '../lib/auth.js';
 import { storageStats, formatBytes, shareBlob } from '../lib/files.js';
-import { exportZip, importZip } from '../lib/backup.js';
+import { exportEncrypted, importZip, needsPassword, openBackup } from '../lib/backup.js';
+import PasswordSheet from '../components/PasswordSheet.jsx';
+import { remindersEnabled, setRemindersEnabled, syncReminders } from '../lib/reminders.js';
 import { pickZipFile } from '../lib/pick.js';
 import { fileWord } from '../lib/format.js';
 import { useI18n } from '../lib/i18n.jsx';
@@ -22,7 +24,7 @@ import { applyScreenshotBlock } from '../lib/screen.js';
 
 export default function Settings() {
   const navigate = useNavigate();
-  const { reload } = useDb();
+  const { db, reload } = useDb();
   const { t, lang, setLang } = useI18n();
   const { update, failed, checking, recheck } = useUpdate();
   const [pickingLang, setPickingLang] = useState(false);
@@ -35,6 +37,9 @@ export default function Settings() {
   const [changingPin, setChangingPin] = useState(false);
   const [pinChanged, setPinChanged] = useState(false);
 
+  const [remindersOn, setRemindersOn] = useState(true);
+  const [settingPassword, setSettingPassword] = useState(false);
+  const [askingPassword, setAskingPassword] = useState(null); // зашифрованный файл
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState(null);
@@ -45,7 +50,14 @@ export default function Settings() {
     isBiometricEnabled().then(setBiometricOn);
     isScreenshotBlockEnabled().then(setScreenshotBlockOn);
     storageStats().then(setStats);
+    remindersEnabled().then(setRemindersOn);
   }, []);
+
+  async function toggleReminders(next) {
+    setRemindersOn(next);
+    await setRemindersEnabled(next);
+    await syncReminders(db, lang).catch(() => {});
+  }
 
   async function toggleBiometric(next) {
     setBiometricOn(next);
@@ -58,27 +70,38 @@ export default function Settings() {
     await applyScreenshotBlock(next);
   }
 
-  async function doExport() {
+  async function doExport(password) {
+    setSettingPassword(false);
     setError(null);
     setExporting(true);
     try {
-      const zip = await exportZip();
+      const copy = await exportEncrypted(password);
       const date = new Date().toISOString().slice(0, 10);
-      await shareBlob(zip, `vital-${date}.zip`, 'Резервная копия Vital');
+      await shareBlob(copy, `vital-${date}.vital`, 'Vital');
     } catch {
-      setError('Не удалось создать резервную копию.');
+      setError(t('exportFail'));
     } finally {
       setExporting(false);
     }
+  }
+
+  async function unlockImport(password) {
+    const blob = await openBackup(askingPassword.blob, password);
+    if (!blob) return t('passwordWrong');
+    setConfirmImport({ name: askingPassword.name, blob });
+    setAskingPassword(null);
+    return null;
   }
 
   async function pickForImport() {
     setError(null);
     try {
       const file = await pickZipFile();
-      if (file) setConfirmImport(file);
+      if (!file) return;
+      if (await needsPassword(file.blob)) setAskingPassword(file);
+      else setConfirmImport(file);
     } catch {
-      setError('Не удалось прочитать файл.');
+      setError(t('readFail'));
     }
   }
 
@@ -92,7 +115,7 @@ export default function Settings() {
       await reload();
       storageStats().then(setStats);
     } catch (e) {
-      setError(e?.message || 'Не удалось восстановить резервную копию.');
+      setError(e?.message || t('importFail'));
     } finally {
       setImporting(false);
     }
@@ -156,6 +179,25 @@ export default function Settings() {
           </div>
         </div>
 
+        <div className="section" style={{ '--sec': '#A32D2D', '--sec-soft': '#FCEBEB' }}>
+          <div className="group-title">{t('reminders')}</div>
+          <div className="settings-section">
+            <div className="settings-row">
+              <Icon name="star" size={18} className="row-icon" />
+              <span className="settings-row-text">
+                <span className="settings-row-label" style={{ display: 'block' }}>{t('reminders')}</span>
+                <span className="settings-row-hint">{t('remindersHint')}</span>
+              </span>
+              <Toggle checked={remindersOn} onChange={toggleReminders} />
+            </div>
+            <button className="settings-row" onClick={() => navigate('/trash')}>
+              <Icon name="trash" size={18} className="row-icon" />
+              <span className="settings-row-label">{t('trash')}{db.trash?.length ? ` (${db.trash.length})` : ''}</span>
+              <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
+            </button>
+          </div>
+        </div>
+
         <div className="section" style={{ '--sec': '#534AB7', '--sec-soft': '#EEEDFE' }}>
           <div className="group-title">{t('language')}</div>
           <div className="settings-section">
@@ -170,7 +212,7 @@ export default function Settings() {
         <div className="section" style={{ '--sec': '#185FA5', '--sec-soft': '#E6F1FB' }}>
           <div className="group-title">{t('backup')}</div>
           <div className="settings-section">
-            <button className="settings-row" onClick={doExport} disabled={exporting}>
+            <button className="settings-row" onClick={() => setSettingPassword(true)} disabled={exporting}>
               <Icon name="share" size={18} className="row-icon" />
               <span className="settings-row-label">
                 {exporting ? t('preparing') : t('exportZip')}
@@ -223,11 +265,14 @@ export default function Settings() {
         <ChangePinSheet onClose={(saved) => { setChangingPin(false); if (saved) setPinChanged(true); }} />
       )}
 
+      {settingPassword && <PasswordSheet repeat onSubmit={doExport} onClose={() => setSettingPassword(false)} />}
+      {askingPassword && <PasswordSheet onSubmit={unlockImport} onClose={() => setAskingPassword(null)} />}
+
       {confirmImport && (
         <Confirm
-          title="Заменить все данные?"
-          text={`Файл «${confirmImport.name}» заменит все текущие документы и людей. Отменить это будет нельзя — если нужно сохранить текущие данные, сначала сделайте экспорт.`}
-          confirmLabel="Заменить"
+          title={t('replaceTitle')}
+          text={t('replaceText').replace('{name}', confirmImport.name)}
+          confirmLabel={t('replace')}
           onConfirm={doImport}
           onClose={() => setConfirmImport(null)}
         />
