@@ -14,8 +14,8 @@ import ZoomImage from '../components/ZoomImage.jsx';
 import DocSheet from '../components/DocSheet.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ExpiryBadge from '../components/ExpiryBadge.jsx';
-import { FilePages } from '../components/FilePreview.jsx';
-import { previewType } from '../lib/preview.js';
+import { FilePages, usePreviewType } from '../components/FilePreview.jsx';
+import { detectType, fileExt } from '../lib/preview.js';
 import { fieldsAsNote } from '../lib/fields.js';
 import { buildPdf } from '../lib/pdf.js';
 import { toJpeg } from '../lib/image.js';
@@ -49,7 +49,9 @@ export default function Viewer() {
     autoOpened.current = true;
     navigate(location.pathname, { replace: true, state: null });
     const first = doc?.pages[0];
-    if (first && first.kind !== PAGE_KINDS.IMAGE && !previewType(first) && !isKeyFile(first.name)) open();
+    if (first && first.kind !== PAGE_KINDS.IMAGE && !isKeyFile(first.name)) {
+      detectType(first).then((type) => { if (!type) open(); });
+    }
   }, []);
 
   useEffect(() => {
@@ -61,6 +63,8 @@ export default function Viewer() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [doc, navigate]);
+
+  const type = usePreviewType(doc?.pages[index]);
 
   if (!doc) return <Navigate to="/" replace />;
 
@@ -184,9 +188,9 @@ export default function Viewer() {
           </div>
         ) : page.kind === PAGE_KINDS.IMAGE ? (
           <ZoomImage key={page.fileId} fileId={page.fileId} alt={doc.title} onSwipe={step} />
-        ) : previewType(page) && broken !== page.fileId ? (
+        ) : type && broken !== page.fileId ? (
           <>
-            <FilePages key={page.fileId} page={page} onFail={() => setBroken(page.fileId)} />
+            <FilePages key={`${page.fileId}-${type}`} page={page} type={type} onFail={() => setBroken(page.fileId)} />
             <button className="btn btn-primary btn-sm file-open" onClick={() => open(true)}>{t('openOther')}</button>
           </>
         ) : (
@@ -196,6 +200,7 @@ export default function Viewer() {
               <div style={{ fontWeight: 600 }}>{page.name}</div>
               <div style={{ opacity: .7, fontSize: 'var(--text-sm)' }}>{formatBytes(page.size || 0)}</div>
             </div>
+            {fileExt(page) === 'DOC' && <div style={{ fontSize: 'var(--text-sm)', opacity: .8 }}>{t('oldDocHint')}</div>}
             {isKeyFile(page.name) ? (
               <div style={{ fontSize: 'var(--text-sm)', opacity: .8 }}>{t('keyHint')}</div>
             ) : (
@@ -216,7 +221,7 @@ export default function Viewer() {
         )}
       </div>
 
-      {openError && page && previewType(page) && (
+      {openError && page && type && (
         <div className="banner" style={{ margin: 'var(--space-2) var(--space-4) 0', background: 'rgba(180,82,42,.25)' }}>{openError}</div>
       )}
 

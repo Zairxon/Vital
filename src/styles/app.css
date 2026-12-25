@@ -721,3 +721,5 @@
 .file-thumb-mini { position: absolute; inset: 0; overflow: hidden; pointer-events: none; text-align: left; }
 .file-thumb-mini section { background: #fff; color: #000; box-sizing: border-box; }
 .file-open { position: absolute; right: 12px; bottom: 12px; }
+.file-thumb { flex-direction: column; gap: 2px; }
+.file-ext { font-size: 10px; font-weight: 700; }

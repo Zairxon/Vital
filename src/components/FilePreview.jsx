@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { drawPage, openPdf, pdfThumb, previewType, renderDocx } from '../lib/preview.js';
+import { detectType, drawPage, fileExt, openPdf, pdfThumb, previewType, renderDocx } from '../lib/preview.js';
 import { tr } from '../lib/strings.js';
 import Icon from './Icon.jsx';
+
+/** Тип для показа: сначала по имени, потом уточняется по содержимому. */
+export function usePreviewType(page) {
+  const [found, setFound] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (page) detectType(page).then((type) => !cancelled && setFound({ id: page.fileId, type }));
+    return () => { cancelled = true; };
+  }, [page?.fileId]);
+  return previewType(page) || (found && found.id === page?.fileId ? found.type : null);
+}
 
 /**
  * Страницы файла на белых листах. Нажатие увеличивает и возвращает обратно,
  * увеличенный лист двигается пальцем.
  */
-export function FilePages({ page, onFail }) {
+export function FilePages({ page, type, onFail }) {
   const host = useRef(null);
   const [ready, setReady] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -22,7 +33,7 @@ export function FilePages({ page, onFail }) {
     const width = box.clientWidth;
 
     async function run() {
-      if (previewType(page) === 'pdf') {
+      if (type === 'pdf') {
         pdf = await openPdf(page.fileId);
         for (let n = 1; n <= pdf.numPages && !cancelled; n += 1) {
           const canvas = document.createElement('canvas');
@@ -57,7 +68,7 @@ export function FilePages({ page, onFail }) {
 
 /** Маленькая первая страница на карточке документа. */
 export function FileThumb({ page, className }) {
-  const type = previewType(page);
+  const type = usePreviewType(page);
   const [url, setUrl] = useState(null);
   const [drawn, setDrawn] = useState(false);
   const mini = useRef(null);
@@ -66,7 +77,7 @@ export function FileThumb({ page, className }) {
     let cancelled = false;
     if (type === 'pdf') {
       pdfThumb(page).then((u) => !cancelled && setUrl(u)).catch(() => {});
-    } else if (type === 'docx' && !(page.size > 2 * 1024 * 1024)) {
+    } else if (type === 'docx' && !(page.size > 15 * 1024 * 1024)) {
       const sheet = document.createElement('div');
       renderDocx(page.fileId, sheet).then(() => {
         if (cancelled || !mini.current) return;
@@ -77,13 +88,18 @@ export function FileThumb({ page, className }) {
       }).catch(() => {});
     }
     return () => { cancelled = true; };
-  }, [page.fileId]);
+  }, [page.fileId, type]);
 
   if (url) return <img src={url} alt="" className={className} style={{ objectFit: 'cover', objectPosition: 'top' }} />;
 
   return (
     <div className={`${className} file-thumb`}>
-      {!drawn && <Icon name="file" size={22} />}
+      {!drawn && (
+        <>
+          <Icon name="file" size={22} />
+          <span className="file-ext">{fileExt(page)}</span>
+        </>
+      )}
       {type === 'docx' && <div ref={mini} className="file-thumb-mini" />}
     </div>
   );

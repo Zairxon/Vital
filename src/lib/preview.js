@@ -14,6 +14,31 @@ export function previewType(page) {
   return null;
 }
 
+/** Расширение файла — для подписи на карточке. */
+export function fileExt(page) {
+  return String(page?.name || page?.fileId || '').split('.').pop().toUpperCase().slice(0, 4);
+}
+
+/** Что лежит внутри, судя по первым байтам: расширение бывает неправильным. */
+export function sniffType(bytes) {
+  const head = String.fromCharCode(...bytes.slice(0, 4));
+  if (head === '%PDF') return 'pdf';
+  if (head === 'PK\u0003\u0004') return 'docx';
+  return null;
+}
+
+/** previewType, а для «.doc» и файлов без расширения — ещё и по содержимому. */
+export async function detectType(page) {
+  const byName = previewType(page);
+  if (byName || !['DOC', 'BIN', ''].includes(fileExt(page))) return byName;
+  try {
+    const blob = await readBlob(page.fileId);
+    return sniffType(new Uint8Array(await blob.slice(0, 4).arrayBuffer()));
+  } catch {
+    return null;
+  }
+}
+
 async function pdfjs() {
   const lib = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const worker = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url');
