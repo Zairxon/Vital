@@ -3,7 +3,7 @@
     <!-- Переопределяет фиолетово-синие цвета по умолчанию из Capacitor —
          иначе статус-бар и системный акцент красились в его indigo,
          никак не связанный с темой самого приложения. -->
-    <color name="colorPrimary">#FFFFFF</color>
-    <color name="colorPrimaryDark">#F4F4F5</color>
+    <color name="colorPrimary">#1D0C06</color>
+    <color name="colorPrimaryDark">#1D0C06</color>
     <color name="colorAccent">#3A3A40</color>
 </resources>

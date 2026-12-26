@@ -152,7 +152,7 @@ export default function Settings() {
           </div>
         )}
 
-        <div className="section" style={{ '--sec': '#34565C', '--sec-soft': '#F4EDE2' }}>
+        <div className="section" style={{ '--sec': '#4E2519', '--sec-soft': '#F1E3DD' }}>
           <div className="group-title">{t('protection')}</div>
           <div className="settings-section">
             <button className="settings-row" onClick={() => setChangingPin(true)}>
@@ -180,7 +180,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#B5526F', '--sec-soft': '#F6E7E7' }}>
+        <div className="section" style={{ '--sec': '#5C1F20', '--sec-soft': '#F2E2DF' }}>
           <div className="group-title">{t('reminders')}</div>
           <div className="settings-section">
             <div className="settings-row">
@@ -199,7 +199,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#7A7748', '--sec-soft': '#EEECDD' }}>
+        <div className="section" style={{ '--sec': '#4A3A30', '--sec-soft': '#EDE5DF' }}>
           <div className="group-title">{t('language')}</div>
           <div className="settings-section">
             <button className="settings-row" onClick={() => setPickingLang(true)}>
@@ -210,7 +210,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#B45C3C', '--sec-soft': '#F6E6DD' }}>
+        <div className="section" style={{ '--sec': '#6B3A1F', '--sec-soft': '#F2E5DB' }}>
           <div className="group-title">{t('backup')}</div>
           <div className="settings-section">
             <button className="settings-row" onClick={() => setSettingPassword(true)} disabled={exporting}>
@@ -228,7 +228,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#C68E3F', '--sec-soft': '#F7ECD9' }}>
+        <div className="section" style={{ '--sec': '#A8692A', '--sec-soft': '#F3E7D8' }}>
           <div className="group-title">{t('about')}</div>
           <div className="settings-section">
             <div className="settings-row">

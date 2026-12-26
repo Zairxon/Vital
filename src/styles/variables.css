@@ -1,23 +1,23 @@
-/* Средиземноморская светлая тема: кремовый фон, море и тёплые акценты. */
+/* «Deep neutrals»: ржаво-коричневый фон, карточки цвета слоновой кости. */
 :root {
   /* ── Поверхности ── */
-  --bg: #F4EDE2;
-  --bg-card: #FFFCF7;
-  --bg-elevated: #EDE3D3;
-  --border: #E2D4BF;
-  --border-focus: #34565C;
-  --text: #2E2A26;
-  --text-muted: #736A5E;
-  --text-hint: #ADA294;
+  --bg: #2A140B;
+  --bg-card: #F7F0EA;
+  --bg-elevated: #EADFD6;
+  --border: #D8C7BA;
+  --border-focus: #4E2519;
+  --text: #2B1A12;
+  --text-muted: #75604F;
+  --text-hint: #A8968A;
   --text-on-accent: #FFFFFF;
 
-  /* ── Акценты (морской) ── */
-  --accent: #34565C;
-  --accent-hover: #28444A;
-  --accent-glow: rgba(52, 86, 92, 0.12);
-  --success: #7A7748;
-  --warning: #B07A2E;
-  --danger: #A8432F;
+  /* ── Акценты (кофейный) ── */
+  --accent: #4E2519;
+  --accent-hover: #331B13;
+  --accent-glow: rgba(78, 37, 25, 0.12);
+  --success: #6E6A35;
+  --warning: #9A5B14;
+  --danger: #9C2F26;
   --gold: #5C5C64;
 
   /* ── Типографика ── */
