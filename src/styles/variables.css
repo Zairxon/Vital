@@ -5,16 +5,16 @@
   --bg-card: #FFFFFF;
   --bg-elevated: #EBEBED;
   --border: #E1E1E4;
-  --border-focus: #0C4A3B;
+  --border-focus: #3A554E;
   --text: #1A1A1E;
   --text-muted: #6B6B73;
   --text-hint: #A6A6AE;
   --text-on-accent: #FFFFFF;
 
   /* ── Акценты (изумрудный) ── */
-  --accent: #0C4A3B;
-  --accent-hover: #083428;
-  --accent-glow: rgba(12, 74, 59, 0.12);
+  --accent: #3A554E;
+  --accent-hover: #2C433D;
+  --accent-glow: rgba(58, 85, 78, 0.12);
   --success: #4A7A52;
   --warning: #B8791E;
   --danger: #B23B3B;

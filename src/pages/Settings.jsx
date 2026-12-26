@@ -199,7 +199,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#534AB7', '--sec-soft': '#EEEDFE' }}>
+        <div className="section" style={{ '--sec': '#6F6C8E', '--sec-soft': '#EFEEF3' }}>
           <div className="group-title">{t('language')}</div>
           <div className="settings-section">
             <button className="settings-row" onClick={() => setPickingLang(true)}>
@@ -210,7 +210,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#185FA5', '--sec-soft': '#E6F1FB' }}>
+        <div className="section" style={{ '--sec': '#5E748A', '--sec-soft': '#ECF0F4' }}>
           <div className="group-title">{t('backup')}</div>
           <div className="settings-section">
             <button className="settings-row" onClick={() => setSettingPassword(true)} disabled={exporting}>
@@ -228,7 +228,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="section" style={{ '--sec': '#854F0B', '--sec-soft': '#FAEEDA' }}>
+        <div className="section" style={{ '--sec': '#837259', '--sec-soft': '#F2EFEA' }}>
           <div className="group-title">{t('about')}</div>
           <div className="settings-section">
             <div className="settings-row">
