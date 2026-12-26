@@ -1,23 +1,23 @@
-/* Белая тема с серыми оттенками — своя, не «Botanical Earth». */
+/* Средиземноморская светлая тема: кремовый фон, море и тёплые акценты. */
 :root {
   /* ── Поверхности ── */
-  --bg: #F4F4F5;
-  --bg-card: #FFFFFF;
-  --bg-elevated: #EBEBED;
-  --border: #E1E1E4;
-  --border-focus: #3A554E;
-  --text: #1A1A1E;
-  --text-muted: #6B6B73;
-  --text-hint: #A6A6AE;
+  --bg: #F4EDE2;
+  --bg-card: #FFFCF7;
+  --bg-elevated: #EDE3D3;
+  --border: #E2D4BF;
+  --border-focus: #34565C;
+  --text: #2E2A26;
+  --text-muted: #736A5E;
+  --text-hint: #ADA294;
   --text-on-accent: #FFFFFF;
 
-  /* ── Акценты (изумрудный) ── */
-  --accent: #3A554E;
-  --accent-hover: #2C433D;
-  --accent-glow: rgba(58, 85, 78, 0.12);
-  --success: #4A7A52;
-  --warning: #B8791E;
-  --danger: #B23B3B;
+  /* ── Акценты (морской) ── */
+  --accent: #34565C;
+  --accent-hover: #28444A;
+  --accent-glow: rgba(52, 86, 92, 0.12);
+  --success: #7A7748;
+  --warning: #B07A2E;
+  --danger: #A8432F;
   --gold: #5C5C64;
 
   /* ── Типографика ── */
