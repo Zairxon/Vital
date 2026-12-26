@@ -18,12 +18,17 @@ import Thumb from '../components/Thumb.jsx';
 import PersonSheet from '../components/PersonSheet.jsx';
 import { documentWord } from '../lib/format.js';
 
+// Раскрытые отделы помнятся, пока приложение открыто: вернулись из документа —
+// отдел не захлопнулся. После нового запуска всё снова свёрнуто.
+const openSections = new Set();
+
 export default function Person() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { db, actions } = useDb();
   const { t } = useI18n();
 
+  const [, setToggles] = useState(0);
   const [menu, setMenu] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newFolder, setNewFolder] = useState(null); // { type } — раздел для новой папки
@@ -36,6 +41,15 @@ export default function Person() {
   const docs = documentsOf(db, person.id);
   const folders = foldersOf(db, person.id);
   const groups = groupByType(db, docs, folders);
+
+  // «Важное» открыто всегда, пока его не свернули сами.
+  const isOpen = (typeId) => openSections.has(`${person.id}:${typeId}`) !== (typeId === '__pinned');
+  function toggle(typeId) {
+    const key = `${person.id}:${typeId}`;
+    if (!openSections.delete(key)) openSections.add(key);
+    setToggles((n) => n + 1);
+  }
+  const openSection = (typeId) => { if (!isOpen(typeId)) toggle(typeId); };
 
   const metaText = `${person.relation ? `${person.relation} · ` : ''}${
     docs.length === 0 ? tr('noDocs') : `${docs.length} ${documentWord(docs.length)}`
@@ -74,27 +88,36 @@ export default function Person() {
           </div>
         ) : (
           <>
-          {groups.some((g) => g.items.length > 1) && <div className="sort-hint">{t('sortHint')}</div>}
+          {groups.some((g) => g.items.length > 1 && isOpen(g.typeId)) && <div className="sort-hint">{t('sortHint')}</div>}
           {groups.map((group) => (
             <div key={group.typeId} className="section" style={sectionColor(group.typeId)}>
-              <div className="group-title">
+              <div className="group-title" role="button" tabIndex={0} aria-expanded={isOpen(group.typeId)}
+                onClick={() => toggle(group.typeId)}>
+                <Icon name="chevron" size={14} className="group-chevron" />
                 {group.typeId === '__pinned' && <Icon name="star" size={13} filled />}
                 <span className="group-label">{group.label}</span>
+                <span className="group-count">
+                  {group.items.length + docs.filter((d) => group.folders.some((x) => x.id === d.folderId)).length}
+                </span>
                 {group.typeId !== '__pinned' && (
-                  <button className="group-rename" onClick={() => setRenaming(group)} aria-label={t('renameSection')}>
+                  <button className="group-rename" onClick={(e) => { e.stopPropagation(); setRenaming(group); }} aria-label={t('renameSection')}>
                     <Icon name="edit" size={15} />
                   </button>
                 )}
                 {group.typeId !== '__pinned' && (
-                  <button className="group-rename" onClick={() => setNewFolder({ type: group.typeId })} aria-label={t('newFolder')}>
+                  <button className="group-rename" onClick={(e) => { e.stopPropagation(); setNewFolder({ type: group.typeId }); }} aria-label={t('newFolder')}>
                     <Icon name="plus" size={15} />
                   </button>
                 )}
               </div>
-              {group.folders.map((f) => <FolderCard key={f.id} folder={f} />)}
-              <SortableList items={group.items} onReorder={actions.reorderDocuments}>
-              {(doc) => <DocCard doc={doc} onOpen={(d) => navigate(`/doc/${d.id}`, { state: { autoOpen: true } })} />}
-              </SortableList>
+              {isOpen(group.typeId) && (
+                <>
+                  {group.folders.map((f) => <FolderCard key={f.id} folder={f} />)}
+                  <SortableList items={group.items} onReorder={actions.reorderDocuments}>
+                    {(doc) => <DocCard doc={doc} onOpen={(d) => navigate(`/doc/${d.id}`, { state: { autoOpen: true } })} />}
+                  </SortableList>
+                </>
+              )}
             </div>
           ))}
           </>
@@ -126,7 +149,7 @@ export default function Person() {
           db={db}
           defaultType={newFolder.type}
           askType
-          onSave={({ name, type }) => actions.addFolder({ personId: person.id, type, name })}
+          onSave={({ name, type }) => { actions.addFolder({ personId: person.id, type, name }); openSection(type); }}
           onClose={() => setNewFolder(null)}
         />
       )}
