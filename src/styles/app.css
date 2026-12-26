@@ -819,6 +819,12 @@ body::before {
 
 /* Все отделы одной высоты: место под две строки названия есть всегда,
    более длинное название обрезается многоточием. */
-.section > .group-title { height: 58px; padding-top: 6px; padding-bottom: 6px; }
+.section > .group-title { height: 50px; padding-top: 4px; padding-bottom: 4px; }
 .section .group-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.section > .group-title { font-size: 18px; line-height: 1.15; }
+.section > .group-title { font-size: 16px; line-height: 1.15; }
+
+/* Зона нажатия кнопок в отделе не меньше 44×44, значки прежнего размера. */
+.section .group-rename { min-width: 44px; min-height: 44px; margin: -2px -4px; padding: 0; align-items: center; justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
