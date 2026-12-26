@@ -11,6 +11,8 @@ export default function AddSheet({ onPick, onClose, allowFiles = true }) {
     { id: 'camera', icon: 'camera', label: t('srcCamera'), hint: t('srcCameraHint') },
     { id: 'gallery', icon: 'image', label: t('srcGallery'), hint: t('srcGalleryHint') },
     { id: 'file', icon: 'file', label: t('srcFile'), hint: t('srcFileHint'), disabled: !allowFiles },
+    { id: 'card', emoji: '💳', label: t('type_card'), hint: t('noFileHint') },
+    { id: 'company', emoji: '🏢', label: t('type_company'), hint: t('noFileHint') },
   ];
 
   return (
@@ -22,7 +24,7 @@ export default function AddSheet({ onPick, onClose, allowFiles = true }) {
           disabled={item.disabled}
           onClick={() => { onClose(); onPick(item.id); }}
         >
-          <span className="source-icon"><Icon name={item.icon} size={22} /></span>
+          <span className="source-icon">{item.emoji || <Icon name={item.icon} size={22} />}</span>
           <span>
             <span className="source-label" style={{ display: 'block' }}>{item.label}</span>
             <span className="source-hint">{item.hint}</span>

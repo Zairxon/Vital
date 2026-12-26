@@ -11,8 +11,15 @@ import { allTypes } from '../lib/model.js';
 import SortableList from './SortableList.jsx';
 import { isKeyFile } from '../lib/openers.js';
 import { PAGE_KINDS } from '../lib/constants.js';
+import {
+  FORMS, formOf, labelKey, formatCardNumber, formatCardExpiry, cardExpiryDate,
+  formatPhone, isPhoneValid, fieldsFromNotes,
+} from '../lib/fields.js';
 
 const NEW_TYPE = '__new';
+const NUMERIC = ['pinfl', 'cardNumber', 'cardExpiry', 'cardAccount', 'mfo', 'ifut', 'stir', 'accountSum', 'accountUsd'];
+const FORMAT = { cardNumber: formatCardNumber, cardExpiry: formatCardExpiry, phone: formatPhone };
+const formByType = (type) => (type === 'card' || type === 'company' ? type : 'doc');
 
 export function kindOf(mime) {
   if (mime?.startsWith('image/')) return PAGE_KINDS.IMAGE;
@@ -24,7 +31,7 @@ export function kindOf(mime) {
  * Создание и редактирование документа. Байты пишутся на диск только при
  * сохранении — если модалку закрыли, на диске не остаётся мусора.
  */
-export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, onCreate, onUpdate, onRemove, onAddType, onClose }) {
+export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, defaultForm = null, onCreate, onUpdate, onRemove, onAddType, onClose }) {
   const { t } = useI18n();
   const keyName = picked.find((p) => isKeyFile(p.name))?.name || '';
   const [title, setTitle] = useState(doc?.title || keyName);
@@ -35,7 +42,10 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
     return lines.length ? lines : [''];
   });
   const [expiryDate, setExpiryDate] = useState(doc?.expiryDate || '');
-  const [fields, setFields] = useState(() => ({ ...(doc?.fields || {}) }));
+  const [fields, setFields] = useState(() => (doc
+    ? { ...(doc.fields || {}) }
+    : { form: defaultForm || formByType(defaultType) }));
+  const form = formOf(fields);
   const [pickingIssued, setPickingIssued] = useState(false);
   const setField = (key, value) => setFields((prev) => ({ ...prev, [key]: value }));
   const [pages, setPages] = useState(() => [
@@ -58,7 +68,10 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   }, []);
 
   const types = useMemo(() => allTypes(db), [db]);
-  const canSave = title.trim().length > 0 && (type !== NEW_TYPE || newType.trim().length > 0);
+  const phoneBad = form !== 'doc' && !isPhoneValid(fields.phone);
+  const cardDateBad = form === 'card' && Boolean(fields.cardExpiry) && !cardExpiryDate(fields.cardExpiry);
+  const canSave = title.trim().length > 0 && (type !== NEW_TYPE || newType.trim().length > 0)
+    && !phoneBad && !cardDateBad;
   const typeLabel = type === NEW_TYPE
     ? tr('ownTypeDots')
     : (types.find((t) => t.id === type)?.label || tr('chooseType'));
@@ -107,7 +120,9 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       const data = {
         type: typeId, title: title.trim(), note: notes.map((n) => n.trim()).filter(Boolean).join('\n'),
-        expiryDate: expiryDate || null, fields, pages: finalPages,
+        // У карты срок берётся из «ММ/ГГ» — тогда придёт напоминание о замене.
+        expiryDate: (form === 'card' ? cardExpiryDate(fields.cardExpiry) : expiryDate) || null,
+        fields, pages: finalPages,
       };
       if (doc) onUpdate(doc.id, data);
       else onCreate(data);
@@ -164,7 +179,11 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             <button
               key={t.id}
               className={`type-picker-row ${type === t.id ? 'is-selected' : ''}`}
-              onClick={() => { setType(t.id); setPickingType(false); }}
+              onClick={() => {
+                setType(t.id);
+                if (formByType(t.id) !== 'doc') setField('form', t.id);
+                setPickingType(false);
+              }}
             >
               <span className="type-picker-icon">{t.icon || '📁'}</span>
               <span className="type-picker-label">{t.label}</span>
@@ -231,27 +250,55 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 
-      {[['number', 'fNumber'], ['issuedBy', 'fIssuedBy'], ['pinfl', 'fPinfl']].map(([key, label]) => (
+      <div className="field">
+        <label>{tr('formTitle')}</label>
+        <div className="form-chips">
+          {['doc', 'card', 'company'].map((id) => (
+            <button key={id} type="button" className={`form-chip ${form === id ? 'is-on' : ''}`}
+              onClick={() => setField('form', id)}>
+              {tr(`form_${id}`)}
+            </button>
+          ))}
+        </div>
+        {form !== 'doc' && fieldsFromNotes(fields, notes).notes.length < notes.length && (
+          <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 'var(--space-2)' }}
+            onClick={() => {
+              const moved = fieldsFromNotes(fields, notes);
+              setFields(moved.fields);
+              setNotes(moved.notes.length ? moved.notes : ['']);
+            }}>
+            {tr('fromNotes')}
+          </button>
+        )}
+      </div>
+
+      {FORMS[form].filter((key) => key !== 'issuedDate').map((key) => (
         <div className="field" key={key}>
-          <label htmlFor={`doc-${key}`}>{t(label)}</label>
-          <input id={`doc-${key}`} value={fields[key] || ''} inputMode={key === 'pinfl' ? 'numeric' : undefined}
-            onChange={(e) => setField(key, e.target.value)} />
+          <label htmlFor={`doc-${key}`}>{tr(labelKey(key))}</label>
+          <input id={`doc-${key}`} value={fields[key] || ''}
+            inputMode={key === 'phone' ? 'tel' : NUMERIC.includes(key) ? 'numeric' : undefined}
+            placeholder={key === 'phone' ? '+998 __ ___ __ __' : key === 'cardExpiry' ? tr('cardExpiryHint') : undefined}
+            onChange={(e) => setField(key, FORMAT[key] ? FORMAT[key](e.target.value) : e.target.value)} />
+          {key === 'phone' && phoneBad && <div className="field-error">{tr('phoneBad')}</div>}
+          {key === 'cardExpiry' && cardDateBad && <div className="field-error">{tr('cardExpiryBad')}</div>}
         </div>
       ))}
 
-      <div className="field">
-        <label htmlFor="doc-issued">{t('fIssuedDate')}</label>
-        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <button id="doc-issued" type="button" className="date-field" onClick={() => setPickingIssued(true)}>
-            {fields.issuedDate ? formatIsoDate(fields.issuedDate) : <span className="date-placeholder">{t('pickDate')}</span>}
-          </button>
-          {fields.issuedDate && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setField('issuedDate', '')} aria-label={t('delete')}>
-              <Icon name="close" size={16} />
+      {form === 'doc' && (
+        <div className="field">
+          <label htmlFor="doc-issued">{t('fIssuedDate')}</label>
+          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            <button id="doc-issued" type="button" className="date-field" onClick={() => setPickingIssued(true)}>
+              {fields.issuedDate ? formatIsoDate(fields.issuedDate) : <span className="date-placeholder">{t('pickDate')}</span>}
             </button>
-          )}
+            {fields.issuedDate && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setField('issuedDate', '')} aria-label={t('delete')}>
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="field">
         <label htmlFor="doc-note-0">{tr('notes')}</label>
@@ -283,30 +330,32 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
         <div className="field-hint">{tr('noteHint')}</div>
       </div>
 
-      <div className="field">
-        <label htmlFor="doc-expiry">{tr('expiryTitle')}</label>
-        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <button
-            id="doc-expiry"
-            type="button"
-            className="date-field"
-            onClick={() => setPickingDate(true)}
-          >
-            {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">{tr('pickDate')}</span>}
-          </button>
-          {expiryDate && (
+      {form !== 'card' && (
+        <div className="field">
+          <label htmlFor="doc-expiry">{tr('expiryTitle')}</label>
+          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
             <button
+              id="doc-expiry"
               type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setExpiryDate('')}
-              aria-label={tr('removeExpiry')}
+              className="date-field"
+              onClick={() => setPickingDate(true)}
             >
-              <Icon name="close" size={16} />
+              {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">{tr('pickDate')}</span>}
             </button>
-          )}
+            {expiryDate && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setExpiryDate('')}
+                aria-label={tr('removeExpiry')}
+              >
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </div>
+          <div className="field-hint">{tr('expiryHint')}</div>
         </div>
-        <div className="field-hint">{tr('expiryHint')}</div>
-      </div>
+      )}
 
       {error && (
         <div className="banner" style={{ margin: '0 0 var(--space-3)' }}>{error}</div>

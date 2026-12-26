@@ -292,6 +292,17 @@ export async function shareFiles(pages, title = tr('documentWordOne')) {
   }
 }
 
+/** Отправить текст (реквизиты) через «Поделиться»; в старом браузере — в буфер. */
+export async function shareText(text, title) {
+  if (isNative()) {
+    const { Share } = await import('@capacitor/share');
+    await Share.share({ title, text, dialogTitle: tr('send') });
+    return;
+  }
+  if (navigator.share) await navigator.share({ title, text });
+  else await navigator.clipboard.writeText(text);
+}
+
 /**
  * Отправить произвольный блоб (например, ZIP-бэкап), который не хранится
  * как fileId в базе документов. Отдельная функция от shareFiles — та

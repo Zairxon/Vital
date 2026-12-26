@@ -19,7 +19,7 @@ import { detectType, fileExt } from '../lib/preview.js';
 import { fieldsAsNote } from '../lib/fields.js';
 import { buildPdf } from '../lib/pdf.js';
 import { toJpeg } from '../lib/image.js';
-import { readBlob, shareBlob } from '../lib/files.js';
+import { readBlob, shareBlob, shareText } from '../lib/files.js';
 
 export default function Viewer() {
   const { id } = useParams();
@@ -114,7 +114,22 @@ export default function Viewer() {
     setMoved(where);
   }
 
+  const fieldsText = fieldsAsNote(doc.fields, t);
+
+  /** Реквизиты сообщением — чтобы отправить без фото. */
+  async function shareAsText() {
+    setChoosingShare(false);
+    setShareError(null);
+    try {
+      await shareText([doc.title, fieldsText, doc.note].filter(Boolean).join('\n'), doc.title);
+    } catch (e) {
+      if (e?.name !== 'AbortError' && !/cancel/i.test(String(e?.message))) setShareError(tr('sendFail'));
+    }
+  }
+
   function share() {
+    if (!total) { shareAsText(); return; }
+    if (fieldsText) { setChoosingShare(true); return; }
     if (total > 1 || images.length) { setChoosingShare(true); return; }
     doShare([page]);
   }
@@ -173,7 +188,7 @@ export default function Viewer() {
         </button>
       </div>
 
-      {fieldsAsNote(doc.fields, t) && <CopyNotes note={fieldsAsNote(doc.fields, t)} className="viewer-note" />}
+      {fieldsText && <CopyNotes note={fieldsText} className={`viewer-note ${total ? '' : 'is-only'}`} />}
 
       {doc.note && (
         <CopyNotes note={doc.note} className="viewer-note"
@@ -181,12 +196,12 @@ export default function Viewer() {
       )}
 
       <div className="viewer-stage">
-        {!page ? (
+        {!page ? (fieldsText || doc.note ? null : (
           <div className="viewer-external">
             <Icon name="file" size={40} />
             <div>{tr('noPagesText')}</div>
           </div>
-        ) : page.kind === PAGE_KINDS.IMAGE ? (
+        )) : page.kind === PAGE_KINDS.IMAGE ? (
           <ZoomImage key={page.fileId} fileId={page.fileId} alt={doc.title} onSwipe={step} />
         ) : type && broken !== page.fileId ? (
           <>
@@ -294,6 +309,14 @@ export default function Viewer() {
               <span>
                 <span className="source-label" style={{ display: 'block' }}>{t('shareAll')}</span>
                 <span className="source-hint">{t('pagesCount').replace('{n}', total)}</span>
+              </span>
+            </button>
+          )}
+          {fieldsText && (
+            <button className="source-item" onClick={shareAsText}>
+              <span className="source-icon"><Icon name="share" size={20} /></span>
+              <span>
+                <span className="source-label" style={{ display: 'block' }}>{t('shareText')}</span>
               </span>
             </button>
           )}

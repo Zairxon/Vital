@@ -730,3 +730,36 @@
 .file-sheets section section { zoom: 1; margin: 0; }
 .file-sheets.is-zoomed section section { zoom: 1; }
 .msdoc-sheet.msdoc-root:not(.is-layout) { min-height: 1123px; }
+
+/* Наборы полей: документ, карта, фирма */
+.form-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.form-chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-size: var(--text-sm); }
+.form-chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.field-error { color: var(--danger); font-size: var(--text-xs); margin-top: 4px; }
+.viewer-note { max-height: 45vh; overflow-y: auto; }
+.viewer-note.is-only { max-height: 65vh; flex-shrink: 0; }
+
+/* ── Мягкие градиенты, как в BuildFlow ──
+   Сверху чуть приглушённый цвет раздела, к низу — в тёмно-синий. */
+.section > .group-title, .folder-top, .person-banner {
+  background: var(--sec);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sec) 76%, #8b9bb4) 0%, color-mix(in srgb, var(--sec) 92%, #1c2b3f) 55%, color-mix(in srgb, var(--sec) 66%, #0d1b2a) 100%);
+}
+.section, .folder-top ~ .screen-body {
+  background: linear-gradient(180deg, var(--sec-soft) 0%, color-mix(in srgb, var(--sec-soft) 45%, #fff) 100%);
+}
+.section .doc-card, .folder-top ~ .screen-body .doc-card,
+.section .folder-card, .folder-top ~ .screen-body .folder-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sec) 9%, #fff) 0%, #fff 65%);
+}
+.person-card[style], .person-card[style]:active {
+  background: linear-gradient(135deg, var(--sec-soft) 0%, color-mix(in srgb, var(--sec-soft) 35%, #fff) 100%);
+}
+.person-card[style] .avatar {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sec) 75%, #8b9bb4), color-mix(in srgb, var(--sec) 70%, #0d1b2a));
+}
+.hero { background: linear-gradient(135deg, #2a7564 0%, #0c4a3b 55%, #0c2f3a 100%); }
+.btn-primary, .fab, .hero ~ .fab, .form-chip.is-on {
+  background: linear-gradient(135deg, #24705e 0%, #0c4a3b 60%, #0c3540 100%);
+}
+.sheet .sheet-title, .lock-screen { background: linear-gradient(135deg, #24705e 0%, #0c4a3b 55%, #0c2f3a 100%); }

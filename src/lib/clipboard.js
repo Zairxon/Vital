@@ -33,5 +33,7 @@ export function noteLines(note) {
  */
 export function noteValue(line) {
   const m = line.match(/^[^:]*?:\s+(.+)$/);
-  return m ? m[1].trim() : line;
+  const value = m ? m[1].trim() : line;
+  // Номер карты показан группами, а платёжным приложениям нужны одни цифры.
+  return /^\d{4} \d{4} \d{4} \d{1,7}( \d{1,3})?$/.test(value) ? value.replace(/ /g, '') : value;
 }
