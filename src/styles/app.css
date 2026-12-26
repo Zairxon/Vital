@@ -819,6 +819,6 @@ body::before {
 
 /* Все отделы одной высоты: место под две строки названия есть всегда,
    более длинное название обрезается многоточием. */
-.section > .group-title { height: 76px; }
+.section > .group-title { height: 58px; padding-top: 6px; padding-bottom: 6px; }
 .section .group-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.section > .group-title { font-size: 21px; line-height: 1.15; }
+.section > .group-title { font-size: 18px; line-height: 1.15; }
