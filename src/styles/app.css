@@ -800,3 +800,25 @@ body::before {
   color: #1D0E09; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .8);
 }
 .fab:active, .hero ~ .fab:active { background: #B5813F; }
+
+/* ── Заголовки: Cormorant Garamond ── */
+.topbar-title, .person-name, .person-hero-name, .hero-title, .sheet-title,
+.sheet .sheet-title, .group-title, .folder-title, .lock-title, .empty-title,
+.cal-title, .expiry-notice-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  letter-spacing: .01em;
+}
+.person-hero-name { font-size: 36px; line-height: 1.15; }
+.hero-title { font-size: 34px; }
+.topbar-title, .sheet .sheet-title, .folder-title { font-size: 26px; line-height: 1.2; }
+.group-title { font-size: 22px; line-height: 1.2; }
+.person-name, .lock-title, .empty-title, .cal-title { font-size: 22px; }
+.topbar-sub, .group-count { font-family: var(--font-base); font-size: var(--text-xs); }
+
+/* Все отделы одной высоты: место под две строки названия есть всегда,
+   более длинное название обрезается многоточием. */
+.section > .group-title { height: 76px; }
+.section .group-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.section > .group-title { font-size: 21px; line-height: 1.15; }

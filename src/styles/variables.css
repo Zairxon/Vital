@@ -21,7 +21,8 @@
   --gold: #5C5C64;
 
   /* ── Типографика ── */
-  --font-base: 'Inter', system-ui, sans-serif;
+  --font-base: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
