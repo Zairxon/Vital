@@ -24,6 +24,7 @@ export function sniffType(bytes) {
   const head = String.fromCharCode(...bytes.slice(0, 4));
   if (head === '%PDF') return 'pdf';
   if (head === 'PK\u0003\u0004') return 'docx';
+  if (head === '\u00d0\u00cf\u0011\u00e0') return 'msdoc'; // старый формат Word
   return null;
 }
 
@@ -75,6 +76,21 @@ export async function renderDocx(fileId, element) {
     useBase64URL: true,
   });
   element.querySelectorAll('a').forEach((a) => a.removeAttribute('href'));
+}
+
+/** Старый .doc. Ссылки и внешние картинки из чужого файла не работают. */
+export async function renderMsDocFile(fileId, element) {
+  const { parseMsDoc, renderMsDoc, sanitizeMsDocHtml } = await import('@file-viewer/doc');
+  const buffer = await (await readBlob(fileId)).arrayBuffer();
+  const rendered = renderMsDoc(parseMsDoc(buffer));
+  const style = document.createElement('style');
+  style.textContent = rendered.css;
+  const sheet = document.createElement('section');
+  sheet.className = 'msdoc-root msdoc-sheet';
+  if (rendered.layoutPages?.length) sheet.classList.add('is-layout');
+  sheet.append(sanitizeMsDocHtml(rendered.html, window));
+  sheet.querySelectorAll('a').forEach((a) => a.removeAttribute('href'));
+  element.replaceChildren(style, sheet);
 }
 
 const thumbs = new Map();

@@ -13,7 +13,8 @@ describe('что показываем внутри приложения', () => 
   it('узнаёт .docx и PDF по содержимому', () => {
     expect(sniffType(new TextEncoder().encode('%PDF-1.7'))).toBe('pdf');
     expect(sniffType(new Uint8Array([0x50, 0x4b, 3, 4]))).toBe('docx');
-    expect(sniffType(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))).toBe(null);
+    expect(sniffType(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))).toBe('msdoc');
+    expect(sniffType(new TextEncoder().encode('text'))).toBe(null);
     expect(fileExt({ name: 'Объективка.doc' })).toBe('DOC');
   });
 });

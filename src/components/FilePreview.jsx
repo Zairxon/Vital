@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { detectType, drawPage, fileExt, openPdf, pdfThumb, previewType, renderDocx } from '../lib/preview.js';
+import { detectType, drawPage, fileExt, openPdf, pdfThumb, previewType, renderDocx, renderMsDocFile } from '../lib/preview.js';
 import { tr } from '../lib/strings.js';
 import Icon from './Icon.jsx';
 
@@ -44,7 +44,7 @@ export function FilePages({ page, type, onFail }) {
         }
       } else {
         const sheet = document.createElement('div');
-        await renderDocx(page.fileId, sheet);
+        await (type === 'msdoc' ? renderMsDocFile : renderDocx)(page.fileId, sheet);
         if (cancelled) return;
         box.appendChild(sheet);
         // Лист Word шире телефона — уменьшаем его по ширине экрана.
@@ -77,9 +77,9 @@ export function FileThumb({ page, className }) {
     let cancelled = false;
     if (type === 'pdf') {
       pdfThumb(page).then((u) => !cancelled && setUrl(u)).catch(() => {});
-    } else if (type === 'docx' && !(page.size > 15 * 1024 * 1024)) {
+    } else if ((type === 'docx' || type === 'msdoc') && !(page.size > 15 * 1024 * 1024)) {
       const sheet = document.createElement('div');
-      renderDocx(page.fileId, sheet).then(() => {
+      (type === 'msdoc' ? renderMsDocFile : renderDocx)(page.fileId, sheet).then(() => {
         if (cancelled || !mini.current) return;
         mini.current.replaceChildren(sheet);
         const full = sheet.querySelector('section')?.offsetWidth;
@@ -100,7 +100,7 @@ export function FileThumb({ page, className }) {
           <span className="file-ext">{fileExt(page)}</span>
         </>
       )}
-      {type === 'docx' && <div ref={mini} className="file-thumb-mini" />}
+      {(type === 'docx' || type === 'msdoc') && <div ref={mini} className="file-thumb-mini" />}
     </div>
   );
 }

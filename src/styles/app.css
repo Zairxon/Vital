@@ -723,3 +723,10 @@
 .file-open { position: absolute; right: 12px; bottom: 12px; }
 .file-thumb { flex-direction: column; gap: 2px; }
 .file-ext { font-size: 10px; font-weight: 700; }
+
+/* Старый .doc — лист шириной А4 */
+.msdoc-sheet.msdoc-root { width: 794px; max-width: none; padding: 56px; }
+.msdoc-sheet.msdoc-root.is-layout { width: max-content; padding: 0; }
+.file-sheets section section { zoom: 1; margin: 0; }
+.file-sheets.is-zoomed section section { zoom: 1; }
+.msdoc-sheet.msdoc-root:not(.is-layout) { min-height: 1123px; }
