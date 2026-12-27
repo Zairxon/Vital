@@ -840,3 +840,13 @@ body::before {
 .fab svg { width: 16px; height: 16px; }
 /* Счётчик, карандаш и «+» стоят на равном расстоянии друг от друга. */
 .section .group-count { margin-right: 9px; }
+
+/* Шапка главного экрана компактнее; вместо замка — логотип приложения. */
+.hero { padding: var(--space-3); border-radius: 18px; }
+img.hero-logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; background: #F3EBDD; }
+.hero-title { font-size: 26px; }
+.hero-sub { margin-top: 0; }
+.hero .icon-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 11px; }
+.hero .search-wrap { margin-top: var(--space-2); }
+.hero .search-wrap input { height: 38px; min-height: 38px; padding-top: 0; padding-bottom: 0; font-size: 14px; }
+.hero .search-icon { top: 50%; transform: translateY(-50%); display: flex; }

@@ -1,3 +1,4 @@
+import logo from '../assets/logo.png';
 import DocIcon from '../components/DocIcon.jsx';
 import CopyNotes from '../components/CopyNote.jsx';
 import { DocThumb } from '../components/DocCard.jsx';
@@ -40,7 +41,7 @@ export default function People() {
     <div className="screen">
       <div className="hero">
         <div className="hero-row">
-          <div className="hero-logo"><Icon name="lock" size={22} /></div>
+          <img className="hero-logo" src={logo} alt="" />
           <div className="hero-heading">
             <div className="hero-title">Vital</div>
             <div className="hero-sub">
