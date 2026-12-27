@@ -877,3 +877,12 @@ img.hero-logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cove
 .toggle::after { content: ''; position: absolute; inset: -10px -6px; }
 .toggle-knob { top: 2px; left: 2px; width: 14px; height: 14px; }
 .toggle.is-on .toggle-knob { transform: translateX(14px); }
+
+/* Карточка человека обнимает фото: само фото того же размера */
+.person-banner { position: relative; width: 264px; max-width: calc(100% - 32px); margin-left: auto; margin-right: auto; }
+.person-banner .person-top { position: absolute; top: 6px; right: 6px; padding: 0; z-index: 1; }
+.person-banner .person-top .icon-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 10px; }
+.person-banner .person-top .icon-btn svg { width: 16px; height: 16px; }
+.person-banner .person-hero-wrap { padding: 12px 8px 10px; }
+.person-banner .person-hero-name { margin-top: 6px; font-size: 28px; line-height: 1.1; overflow-wrap: anywhere; }
+.person-banner .person-hero-sub { margin-top: 0; font-size: 13px; }
