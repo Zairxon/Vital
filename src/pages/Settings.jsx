@@ -123,7 +123,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="screen">
+    <div className="screen settings-screen">
       <div className="hero">
         <div className="hero-row">
           <button className="icon-btn" onClick={() => navigate(-1)} aria-label={t('back')}>
