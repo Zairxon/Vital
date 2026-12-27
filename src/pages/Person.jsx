@@ -95,7 +95,9 @@ export default function Person() {
               <div className="group-title" role="button" tabIndex={0} aria-expanded={isOpen(group.typeId)}
                 onClick={() => toggle(group.typeId)}>
                 <Icon name="chevron" size={14} className="group-chevron" />
-                {group.typeId === '__pinned' && <Icon name="star" size={13} filled />}
+                {group.typeId === '__pinned'
+                  ? <Icon name="star" size={13} filled />
+                  : <DocIcon name={group.typeId} size={28} />}
                 <span className="group-label">{group.label}</span>
                 <span className="group-count">
                   {group.items.length + docs.filter((d) => group.folders.some((x) => x.id === d.folderId)).length}
