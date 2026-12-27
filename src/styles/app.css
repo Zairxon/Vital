@@ -834,3 +834,9 @@ body::before {
 .folder-thumb, .doc-thumb.file-thumb { display: flex; align-items: center; justify-content: center; }
 .folder-title .doc-icon { display: inline-block; vertical-align: -4px; }
 .empty-icon .doc-icon { margin: 0 auto; }
+
+/* Кнопка «Добавить» компактнее. */
+.fab { height: 44px; padding: 0 var(--space-4); font-size: 14px; }
+.fab svg { width: 16px; height: 16px; }
+/* Счётчик, карандаш и «+» стоят на равном расстоянии друг от друга. */
+.section .group-count { margin-right: 9px; }
