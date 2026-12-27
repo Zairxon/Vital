@@ -850,3 +850,11 @@ img.hero-logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cove
 .hero .search-wrap { margin-top: var(--space-2); }
 .hero .search-wrap input { height: 38px; min-height: 38px; padding-top: 0; padding-bottom: 0; font-size: 14px; }
 .hero .search-icon { top: 50%; transform: translateY(-50%); display: flex; }
+
+/* Настройки: низкие строки, как остальные компактные блоки */
+.section > .settings-section > .settings-row { min-height: 46px; padding: 6px 10px; margin-bottom: 4px; }
+.section > .settings-section > .settings-row:last-child { margin-bottom: 0; }
+.section > .settings-section { padding-bottom: 6px; margin-bottom: 0; }
+.settings-row .settings-row-label { font-size: 14px; line-height: 1.25; }
+.settings-row .settings-row-hint { display: block; font-size: 11px; line-height: 1.25; margin-top: 1px; }
+.settings-row .row-icon { width: 16px; height: 16px; padding: 6px; border-radius: 9px; }
