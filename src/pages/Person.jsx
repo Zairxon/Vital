@@ -94,7 +94,6 @@ export default function Person() {
             <div key={group.typeId} className="section" style={sectionColor(group.typeId)}>
               <div className="group-title" role="button" tabIndex={0} aria-expanded={isOpen(group.typeId)}
                 onClick={() => toggle(group.typeId)}>
-                <Icon name="chevron" size={14} className="group-chevron" />
                 {group.typeId === '__pinned'
                   ? <Icon name="star" size={13} filled />
                   : <DocIcon name={group.typeId} size={28} />}
