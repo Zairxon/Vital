@@ -1,3 +1,4 @@
+import DocIcon from './DocIcon.jsx';
 import { tr } from '../lib/strings.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
@@ -185,7 +186,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
                 setPickingType(false);
               }}
             >
-              <span className="type-picker-icon">{t.icon || '📁'}</span>
+              <span className="type-picker-icon"><DocIcon name={t.id} size={34} /></span>
               <span className="type-picker-label">{t.label}</span>
               {type === t.id && <Icon name="chevron" size={16} style={{ color: 'var(--accent)', transform: 'rotate(90deg)' }} />}
             </button>

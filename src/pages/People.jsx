@@ -1,3 +1,4 @@
+import DocIcon from '../components/DocIcon.jsx';
 import CopyNotes from '../components/CopyNote.jsx';
 import { DocThumb } from '../components/DocCard.jsx';
 import { cardNote } from '../lib/fields.js';
@@ -127,7 +128,7 @@ export default function People() {
           )
         ) : people.length === 0 ? (
           <div className="empty">
-            <div className="empty-icon">👤</div>
+            <div className="empty-icon"><DocIcon name="person" size={72} /></div>
             <div className="empty-title">{tr('nobody')}</div>
             <div className="empty-text">
               {tr('nobodyText')}

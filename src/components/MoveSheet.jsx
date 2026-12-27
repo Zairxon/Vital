@@ -1,3 +1,4 @@
+import DocIcon from './DocIcon.jsx';
 import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
 import { allTypes, foldersOf, folderPath } from '../lib/model.js';
@@ -16,7 +17,7 @@ export default function MoveSheet({ db, doc, onMove, onClose }) {
         {(doc.folderId || folders.length > 0) && <div className="group-title">{t('moveToFolder')}</div>}
         {doc.folderId && (
           <button className="type-picker-row" onClick={() => onMove({ folderId: null }, t('sectionRoot'))}>
-            <span className="type-picker-icon">↰</span>
+            <span className="type-picker-icon"><Icon name="back" size={18} /></span>
             <span className="type-picker-label">{t('sectionRoot')}</span>
           </button>
         )}
@@ -24,7 +25,7 @@ export default function MoveSheet({ db, doc, onMove, onClose }) {
           const label = folderPath(db, f.id).map((x) => x.name).join(' › ');
           return (
             <button key={f.id} className="type-picker-row" onClick={() => onMove({ folderId: f.id }, label)}>
-              <span className="type-picker-icon">📁</span>
+              <span className="type-picker-icon"><DocIcon name="other" size={34} /></span>
               <span className="type-picker-label">{label}</span>
             </button>
           );
@@ -39,7 +40,7 @@ export default function MoveSheet({ db, doc, onMove, onClose }) {
         <div className="group-title">{t('moveToSection')}</div>
         {types.map((x) => (
           <button key={x.id} className="type-picker-row" onClick={() => onMove({ type: x.id }, x.label)}>
-            <span className="type-picker-icon">{x.icon || '📁'}</span>
+            <span className="type-picker-icon"><DocIcon name={x.id} size={34} /></span>
             <span className="type-picker-label">{x.label}</span>
           </button>
         ))}

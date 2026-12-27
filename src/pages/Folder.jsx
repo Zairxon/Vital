@@ -1,3 +1,4 @@
+import DocIcon from '../components/DocIcon.jsx';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
@@ -43,7 +44,7 @@ export default function Folder() {
         </button>
         <div className="folder-heading">
           <div className="folder-crumbs">{crumbs}</div>
-          <div className="folder-title">📁 {folder.name}</div>
+          <div className="folder-title"><DocIcon name="other" size={28} /> {folder.name}</div>
         </div>
         <button className="icon-btn" onClick={() => setEditing(true)} aria-label={t('editFolder')}>
           <Icon name="edit" size={20} />
@@ -53,7 +54,7 @@ export default function Folder() {
       <div className="screen-body">
         {empty ? (
           <div className="empty">
-            <div className="empty-icon">📁</div>
+            <div className="empty-icon"><DocIcon name="other" size={72} /></div>
             <div className="empty-title">{t('folderEmpty')}</div>
             <div className="empty-text">{t('folderEmptyText')}</div>
           </div>
@@ -76,11 +77,11 @@ export default function Folder() {
       {menu && (
         <Sheet title={t('add')} onClose={() => setMenu(false)}>
           <button className="source-item" onClick={() => { setMenu(false); setAdding(true); }}>
-            <span className="source-icon"><Icon name="file" size={22} /></span>
+            <span className="source-icon"><DocIcon name="file" /></span>
             <span className="source-label">{t('addDocument')}</span>
           </button>
           <button className="source-item" onClick={() => { setMenu(false); setNewFolder(true); }}>
-            <span className="source-icon">📁</span>
+            <span className="source-icon"><DocIcon name="other" /></span>
             <span className="source-label">{t('addFolder')}</span>
           </button>
         </Sheet>

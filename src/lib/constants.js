@@ -1,17 +1,17 @@
 /** Встроенные типы документов. Порядок здесь задаёт порядок групп на экране. */
 export const DOC_TYPES = [
-  { id: 'passport', label: 'Паспорт', icon: '🛂' },
-  { id: 'birth', label: 'Свидетельство о рождении', icon: '👶' },
-  { id: 'marriage', label: 'Свидетельство о браке', icon: '💍' },
-  { id: 'diploma', label: 'Диплом', icon: '🎓' },
-  { id: 'objectivka', label: 'Объективка', icon: '📄' },
-  { id: 'inn', label: 'ИНН', icon: '🔢' },
-  { id: 'military', label: 'Военный билет', icon: '🎖' },
-  { id: 'medical', label: 'Медицинская справка', icon: '🩺' },
-  { id: 'ecp', label: 'Электронный ключ (ЭЦП)', icon: '🔑' },
-  { id: 'card', label: 'Пластиковая карта', icon: '💳' },
-  { id: 'company', label: 'Реквизиты фирмы', icon: '🏢' },
-  { id: 'other', label: 'Другое', icon: '📁' },
+  { id: 'passport', label: 'Паспорт' },
+  { id: 'birth', label: 'Свидетельство о рождении' },
+  { id: 'marriage', label: 'Свидетельство о браке' },
+  { id: 'diploma', label: 'Диплом' },
+  { id: 'objectivka', label: 'Объективка' },
+  { id: 'inn', label: 'ИНН' },
+  { id: 'military', label: 'Военный билет' },
+  { id: 'medical', label: 'Медицинская справка' },
+  { id: 'ecp', label: 'Электронный ключ (ЭЦП)' },
+  { id: 'card', label: 'Пластиковая карта' },
+  { id: 'company', label: 'Реквизиты фирмы' },
+  { id: 'other', label: 'Другое' },
 ];
 
 export const FALLBACK_TYPE = 'other';

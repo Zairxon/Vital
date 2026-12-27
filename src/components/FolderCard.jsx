@@ -1,3 +1,4 @@
+import DocIcon from './DocIcon.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { countInFolder } from '../lib/model.js';
@@ -16,7 +17,7 @@ export default function FolderCard({ folder }) {
 
   return (
     <button className="doc-card" onClick={() => navigate(`/folder/${folder.id}`)}>
-      <div className="doc-thumb folder-thumb">📁</div>
+      <div className="doc-thumb folder-thumb"><DocIcon name="other" /></div>
       <div className="doc-info">
         <div className="doc-title">{folder.name}</div>
         <div className="doc-meta">{meta}</div>

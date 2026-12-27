@@ -1,3 +1,4 @@
+import DocIcon from './DocIcon.jsx';
 import { useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
 import Icon from './Icon.jsx';
@@ -42,7 +43,7 @@ export default function FolderSheet({ db, folder, defaultType = 'other', askType
           {types.map((x) => (
             <button key={x.id} className={`type-picker-row ${type === x.id ? 'is-selected' : ''}`}
               onClick={() => { setType(x.id); setPickingType(false); }}>
-              <span className="type-picker-icon">{x.icon || '📁'}</span>
+              <span className="type-picker-icon"><DocIcon name={x.id} size={34} /></span>
               <span className="type-picker-label">{x.label}</span>
             </button>
           ))}

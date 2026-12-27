@@ -1,5 +1,5 @@
 import Sheet from './Sheet.jsx';
-import Icon from './Icon.jsx';
+import DocIcon from './DocIcon.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 import { isNative } from '../lib/platform.js';
 
@@ -7,12 +7,12 @@ import { isNative } from '../lib/platform.js';
 export default function AddSheet({ onPick, onClose, allowFiles = true }) {
   const { t } = useI18n();
   const items = [
-    ...(isNative() ? [{ id: 'scan', icon: 'file', label: t('srcScan'), hint: t('srcScanHint') }] : []),
+    ...(isNative() ? [{ id: 'scan', icon: 'scan', label: t('srcScan'), hint: t('srcScanHint') }] : []),
     { id: 'camera', icon: 'camera', label: t('srcCamera'), hint: t('srcCameraHint') },
     { id: 'gallery', icon: 'image', label: t('srcGallery'), hint: t('srcGalleryHint') },
     { id: 'file', icon: 'file', label: t('srcFile'), hint: t('srcFileHint'), disabled: !allowFiles },
-    { id: 'card', emoji: '💳', label: t('type_card'), hint: t('noFileHint') },
-    { id: 'company', emoji: '🏢', label: t('type_company'), hint: t('noFileHint') },
+    { id: 'card', icon: 'card', label: t('type_card'), hint: t('noFileHint') },
+    { id: 'company', icon: 'company', label: t('type_company'), hint: t('noFileHint') },
   ];
 
   return (
@@ -24,7 +24,7 @@ export default function AddSheet({ onPick, onClose, allowFiles = true }) {
           disabled={item.disabled}
           onClick={() => { onClose(); onPick(item.id); }}
         >
-          <span className="source-icon">{item.emoji || <Icon name={item.icon} size={22} />}</span>
+          <span className="source-icon"><DocIcon name={item.icon} /></span>
           <span>
             <span className="source-label" style={{ display: 'block' }}>{item.label}</span>
             <span className="source-hint">{item.hint}</span>

@@ -828,3 +828,11 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Нарисованные значки в кружке (DocIcon): кольцо само служит рамкой. */
+.doc-icon { display: block; flex-shrink: 0; }
+.source-icon, .sheet .source-item .source-icon { background: transparent; color: var(--text); }
+.type-picker-icon { width: 34px; }
+.folder-thumb, .doc-thumb.file-thumb { display: flex; align-items: center; justify-content: center; }
+.folder-title .doc-icon { display: inline-block; vertical-align: -4px; }
+.empty-icon .doc-icon { margin: 0 auto; }

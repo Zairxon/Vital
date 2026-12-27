@@ -1,3 +1,4 @@
+import DocIcon from './DocIcon.jsx';
 import { tr } from '../lib/strings.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 import { pageWord } from '../lib/format.js';
@@ -12,8 +13,12 @@ import ExpiryBadge from './ExpiryBadge.jsx';
 export function DocThumb({ doc }) {
   const first = doc.pages[0];
   if (!first) {
-    const emoji = { card: '💳', company: '🏢' }[formOf(doc.fields)];
-    return <div className="doc-thumb file-thumb" style={{ fontSize: 24 }}>{emoji}</div>;
+    const form = formOf(doc.fields);
+    return (
+      <div className="doc-thumb file-thumb">
+        <DocIcon name={form === 'doc' ? doc.type : form} />
+      </div>
+    );
   }
   if (first.kind === PAGE_KINDS.IMAGE) {
     return <Thumb className="doc-thumb" fileId={first.thumbId || first.fileId} alt={doc.title} fallbackIcon="image" />;

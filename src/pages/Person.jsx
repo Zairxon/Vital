@@ -1,3 +1,4 @@
+import DocIcon from '../components/DocIcon.jsx';
 import { tr } from '../lib/strings.js';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -80,7 +81,7 @@ export default function Person() {
       <div className="screen-body">
         {docs.length === 0 && folders.length === 0 ? (
           <div className="empty">
-            <div className="empty-icon">📄</div>
+            <div className="empty-icon"><DocIcon name="file" size={72} /></div>
             <div className="empty-title">{tr('noDocsTitle')}</div>
             <div className="empty-text">
               {tr('noDocsText')}
@@ -132,11 +133,11 @@ export default function Person() {
       {menu && (
         <Sheet title={t('add')} onClose={() => setMenu(false)}>
           <button className="source-item" onClick={() => { setMenu(false); setAdding(true); }}>
-            <span className="source-icon"><Icon name="file" size={22} /></span>
+            <span className="source-icon"><DocIcon name="file" /></span>
             <span className="source-label">{t('addDocument')}</span>
           </button>
           <button className="source-item" onClick={() => { setMenu(false); setNewFolder({ type: 'other', askType: true }); }}>
-            <span className="source-icon">📁</span>
+            <span className="source-icon"><DocIcon name="other" /></span>
             <span className="source-label">{t('addFolder')}</span>
           </button>
         </Sheet>

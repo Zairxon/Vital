@@ -1,3 +1,4 @@
+import DocIcon from '../components/DocIcon.jsx';
 import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -297,7 +298,7 @@ export default function Viewer() {
       {choosingShare && (
         <Sheet title={t('shareWhat')} onClose={() => setChoosingShare(false)}>
           <button className="source-item" onClick={() => doShare([page])}>
-            <span className="source-icon"><Icon name="file" size={20} /></span>
+            <span className="source-icon"><DocIcon name="file" /></span>
             <span>
               <span className="source-label" style={{ display: 'block' }}>{t('sharePage')}</span>
               <span className="source-hint">{index + 1} / {total}</span>
@@ -305,7 +306,7 @@ export default function Viewer() {
           </button>
           {total > 1 && (
             <button className="source-item" onClick={() => doShare(doc.pages)}>
-              <span className="source-icon"><Icon name="share" size={20} /></span>
+              <span className="source-icon"><DocIcon name="share" /></span>
               <span>
                 <span className="source-label" style={{ display: 'block' }}>{t('shareAll')}</span>
                 <span className="source-hint">{t('pagesCount').replace('{n}', total)}</span>
@@ -314,7 +315,7 @@ export default function Viewer() {
           )}
           {fieldsText && (
             <button className="source-item" onClick={shareAsText}>
-              <span className="source-icon"><Icon name="share" size={20} /></span>
+              <span className="source-icon"><DocIcon name="share" /></span>
               <span>
                 <span className="source-label" style={{ display: 'block' }}>{t('shareText')}</span>
               </span>
@@ -322,7 +323,7 @@ export default function Viewer() {
           )}
           {images.length > 0 && (
             <button className="source-item" onClick={sharePdf}>
-              <span className="source-icon"><Icon name="file" size={20} /></span>
+              <span className="source-icon"><DocIcon name="file" /></span>
               <span>
                 <span className="source-label" style={{ display: 'block' }}>{t('sharePdf')}</span>
                 <span className="source-hint">{t('sharePdfHint').replace('{n}', images.length)}</span>
