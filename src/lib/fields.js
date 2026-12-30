@@ -1,7 +1,8 @@
+import { tr } from './strings.js';
 /** Отдельные реквизиты документа. Все необязательные. */
 export const FORMS = {
   doc: ['number', 'issuedBy', 'issuedDate', 'pinfl'],
-  card: ['cardNumber', 'cardExpiry', 'cardHolder', 'cardBank', 'cardAccount', 'mfo', 'phone'],
+  card: ['cardNumber', 'cardExpiry', 'cardHolder', 'cardAccount', 'mfo', 'phone'],
   company: ['orgName', 'address', 'ifut', 'stir', 'accountSum', 'accountUsd', 'bank', 'mfo', 'director', 'phone'],
 };
 
@@ -87,7 +88,6 @@ const NOTE_LABELS = {
   card: {
     cardNumber: /^(karta|карта|номер карты)/i,
     cardHolder: /^(egasi|эгаси|владелец)/i,
-    cardBank: /^(bank|банк)/i,
     cardAccount: /^(h\s*\/\s*r|х\s*\/\s*р|р\s*\/\s*с|расч)/i,
     mfo: /^(mfo|мфо|filial|филиал)/i,
     phone: /^(tel|тел)/i,
@@ -113,4 +113,17 @@ export function fieldsFromNotes(fields, notes) {
     return false;
   });
   return { fields: next, notes: rest };
+}
+
+/**
+ * Поле «Банк карты» убрано: название карты и банк — одно и то же. Уже
+ * введённое значение не теряется: если в названии его нет, уходит в заметки.
+ */
+export function dropCardBank(doc) {
+  if (doc?.fields?.cardBank === undefined) return doc;
+  const { cardBank, ...fields } = doc.fields;
+  const bank = String(cardBank).trim();
+  const title = String(doc.title || '').toLowerCase();
+  if (!bank || title.includes(bank.toLowerCase())) return { ...doc, fields };
+  return { ...doc, fields, note: [doc.note, `${tr('cardBankNote')}: ${bank}`].filter(Boolean).join('\n') };
 }

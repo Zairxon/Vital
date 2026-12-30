@@ -11,6 +11,7 @@ import { makeThumbnail } from '../lib/image.js';
 import { allTypes } from '../lib/model.js';
 import SortableList from './SortableList.jsx';
 import { isKeyFile } from '../lib/openers.js';
+import { takePhoto, pickFromGallery } from '../lib/pick.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 import {
   FORMS, formOf, labelKey, formatCardNumber, formatCardExpiry, cardExpiryDate,
@@ -79,6 +80,17 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
   function removePage(index) {
     setPages((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  async function addPhoto(source) {
+    setError(null);
+    try {
+      const added = await (source === 'camera' ? takePhoto() : pickFromGallery());
+      setPages((prev) => [...prev, ...added.map((p) => ({ kind: 'fresh', ...p, previewUrl: URL.createObjectURL(p.blob) }))]);
+    } catch (e) {
+      // Отмену пользователь видит сам — это не ошибка.
+      if (!/cancel/i.test(String(e?.message))) setError(tr('photoFail'));
+    }
   }
 
   async function save() {
@@ -224,6 +236,20 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
         </div>
       )}
 
+      {form === 'card' && (
+        <div className="field">
+          <label>{tr('cardPhoto')}</label>
+          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            {['camera', 'gallery'].map((id) => (
+              <button key={id} type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={() => addPhoto(id)}>
+                <Icon name={id === 'camera' ? 'camera' : 'image'} size={16} />
+                {tr(id === 'camera' ? 'cardShoot' : 'cardFromGallery')}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="field">
         <label htmlFor="doc-type-btn">{tr('docType')}</label>
         <button
@@ -246,8 +272,8 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       )}
 
       <div className="field">
-        <label htmlFor="doc-title">{tr('docName')}</label>
-        <input id="doc-title" value={title} placeholder={tr('docNameExample')}
+        <label htmlFor="doc-title">{tr(form === 'card' ? 'cardTitle' : 'docName')}</label>
+        <input id="doc-title" value={title} placeholder={tr(form === 'card' ? 'cardTitleExample' : 'docNameExample')}
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 

@@ -1,5 +1,6 @@
 import { tr } from './strings.js';
 import { emptyDb, DB_VERSION } from './model.js';
+import { dropCardBank } from './fields.js';
 import { isNative, DB_PATH, DB_BAK_PATH, ROOT_DIR } from './platform.js';
 
 const WEB_KEY = 'vital.db';
@@ -22,7 +23,7 @@ export function parseDb(text) {
   return {
     version: raw.version || DB_VERSION,
     people: raw.people,
-    documents: raw.documents,
+    documents: raw.documents.map(dropCardBank),
     customTypes: Array.isArray(raw.customTypes) ? raw.customTypes : [],
     folders: Array.isArray(raw.folders) ? raw.folders : [],
     trash: Array.isArray(raw.trash) ? raw.trash : [],
