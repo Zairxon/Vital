@@ -987,3 +987,40 @@ img.hero-logo, .lock-screen .lock-icon { animation: live-beat 3.2s ease-in-out i
 :root.has-wall[data-wall="3"] { --wall-a: .72; }
 :root.has-wall body::before { background: linear-gradient(rgba(18, 9, 4, var(--wall-a)), rgba(18, 9, 4, var(--wall-a))), var(--wall) center / cover no-repeat; animation: none; }
 .wall-cap { margin: var(--space-3) 0 var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
+
+/* ── Стекло: цвета полупрозрачные, фон просвечивает сквозь размытие ── */
+.section, .person-banner, .hero, .folder-top, .doc-card, .folder-card, .person-card, .person-card[style] {
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+.section > .group-title, .folder-top, .person-banner {
+  background: linear-gradient(135deg, color-mix(in srgb, color-mix(in srgb, var(--sec) 70%, #FFD9A8) 62%, transparent) 0%, color-mix(in srgb, var(--sec) 48%, transparent) 50%, color-mix(in srgb, var(--sec) 66%, transparent) 100%);
+}
+.hero { background: linear-gradient(135deg, rgba(150, 90, 50, .55) 0%, rgba(78, 37, 25, .42) 50%, rgba(29, 14, 9, .55) 100%); }
+.section, .person-banner, .hero, .folder-top {
+  border: 1px solid rgba(255, 232, 205, .34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 28px -14px rgba(0, 0, 0, .75);
+}
+.section { background: color-mix(in srgb, var(--sec-soft) 22%, transparent); }
+.section .doc-card, .section .folder-card, .folder-top ~ .screen-body .doc-card, .folder-top ~ .screen-body .folder-card, .doc-card, .folder-card {
+  background: linear-gradient(135deg, rgba(255, 250, 245, .88), rgba(255, 244, 235, .72));
+}
+.person-card[style], .person-card[style]:active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sec-soft) 82%, transparent), color-mix(in srgb, var(--sec-soft) 60%, transparent));
+  border: 1px solid rgba(255, 255, 255, .5);
+}
+.sheet {
+  background: rgba(243, 234, 227, .86);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border-top-color: rgba(255, 255, 255, .7);
+}
+.sheet .sheet-title { background: linear-gradient(135deg, rgba(107, 58, 31, .86), rgba(36, 18, 12, .82)); }
+.sheet .field input, .sheet .field textarea { background: rgba(255, 255, 255, .7); }
+.fab, .hero ~ .fab {
+  background: linear-gradient(135deg, rgba(236, 204, 155, .88), rgba(166, 108, 48, .78));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 236, 205, .6);
+}
+.section > .settings-section { background: transparent; }
+.section > .settings-section > .settings-row { background: rgba(255, 250, 245, .82); }
