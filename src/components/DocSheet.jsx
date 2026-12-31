@@ -17,6 +17,7 @@ import {
   formOf, formKeys, hasExpiry, labelKey, formatCardNumber, formatCardExpiry, cardExpiryDate,
   formatPhone, isPhoneValid, fieldsFromNotes,
 } from '../lib/fields.js';
+import { done } from '../lib/fx.js';
 
 const NEW_TYPE = '__new';
 const NUMERIC = ['pinfl', 'cardNumber', 'cardExpiry', 'cardAccount', 'mfo', 'ifut', 'stir', 'accountSum', 'accountUsd'];
@@ -141,6 +142,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       };
       if (doc) onUpdate(doc.id, data);
       else onCreate(data);
+      done(tr('savedDone'));
 
       if (dropped.length) await deleteBlobs(dropped);
       onClose();

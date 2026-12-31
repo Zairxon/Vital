@@ -1,3 +1,4 @@
+import { done } from '../lib/fx.js';
 import { tr } from '../lib/strings.js';
 import { useEffect, useRef, useState } from 'react';
 import Sheet, { Confirm } from './Sheet.jsx';
@@ -67,6 +68,7 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
       }
 
       onSave({ name: name.trim(), relation: relation.trim(), avatarFileId: nextAvatar });
+      done(tr('savedDone'));
 
       // Старое фото убираем только после того, как новое записано и сохранено.
       const old = person?.avatarFileId;

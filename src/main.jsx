@@ -7,6 +7,11 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
 import './styles/global.css';
 import './styles/app.css';
+import { initFx } from './lib/fx.js';
+import { loadWall } from './lib/wallpaper.js';
+
+initFx();
+loadWall();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

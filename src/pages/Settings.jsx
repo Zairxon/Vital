@@ -16,6 +16,7 @@ import { useI18n } from '../lib/i18n.jsx';
 import { LANGS } from '../lib/strings.js';
 import { APP_VERSION } from '../lib/version.js';
 import { useUpdate } from '../lib/useUpdate.js';
+import WallpaperSheet from '../components/WallpaperSheet.jsx';
 import UpdateBanner from '../components/UpdateBanner.jsx';
 import Icon from '../components/Icon.jsx';
 import Toggle from '../components/Toggle.jsx';
@@ -29,6 +30,7 @@ export default function Settings() {
   const { t, lang, setLang } = useI18n();
   const { update, failed, checking, recheck } = useUpdate();
   const [pickingLang, setPickingLang] = useState(false);
+  const [pickingWall, setPickingWall] = useState(false);
   const [checkedOnce, setCheckedOnce] = useState(false);
 
   const [biometricSupported, setBiometricSupported] = useState(false);
@@ -207,6 +209,11 @@ export default function Settings() {
               <span className="settings-row-label">{LANGS.find((l) => l.id === lang)?.label}</span>
               <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
             </button>
+            <button className="settings-row" onClick={() => setPickingWall(true)}>
+              <Icon name="image" size={18} className="row-icon" />
+              <span className="settings-row-label">{t('wallpaper')}</span>
+              <Icon name="chevron" size={18} style={{ color: 'var(--text-hint)' }} />
+            </button>
           </div>
         </div>
 
@@ -249,6 +256,8 @@ export default function Settings() {
           {t('diskUsed')}: {formatBytes(stats.bytes)} ({stats.count} {t('filesWord') || fileWord(stats.count)})
         </div>
       </div>
+
+      {pickingWall && <WallpaperSheet onClose={() => setPickingWall(false)} />}
 
       {pickingLang && (
         <Sheet title={t('language')} onClose={() => setPickingLang(false)}>

@@ -964,3 +964,26 @@ img.hero-logo, .lock-screen .lock-icon { animation: live-beat 3.2s ease-in-out i
 .main-list > :nth-child(n+5) { animation-delay: .28s; }
 .sortable-item.is-dragged > .section { box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .85); }
 .loose-doc { margin-bottom: var(--space-3); }
+
+/* ── Живые переходы из «Митти юрак» ── */
+.fx-ghost, .fx-ghost * { pointer-events: none !important; animation: none !important; }
+.fx-done { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; pointer-events: none; animation: fx-gone 1.4s ease forwards; }
+.fx-done > div { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 170px; padding: 22px 30px; border-radius: 24px; background: rgba(46, 24, 14, .94); color: #fff; border: 1px solid rgba(217, 185, 140, .55); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); animation: fx-in .25s ease-out; }
+.fx-done svg { width: 64px; height: 64px; fill: none; stroke: #D9B98C; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fx-done circle, .fx-done path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fx-draw .45s ease-out forwards; }
+.fx-done circle { transform: rotate(-90deg); transform-origin: 32px 32px; }
+.fx-done path { animation: fx-draw .3s .4s ease-out forwards; }
+@keyframes fx-in { from { opacity: 0; filter: blur(4px); transform: translateY(5px); } }
+@keyframes fx-draw { to { stroke-dashoffset: 0; } }
+@keyframes fx-gone { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* Переключатель пружинит */
+.toggle-knob { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), scale .16s; }
+.toggle:active .toggle-knob { scale: 1.3 .9; }
+@media (prefers-reduced-motion: reduce) { .fx-done circle, .fx-done path { animation: none; stroke-dashoffset: 0; } }
+
+/* ── Свой фон: картинка и затемнение поверх неё ── */
+:root.has-wall { --wall-a: .48; }
+:root.has-wall[data-wall="1"] { --wall-a: .25; }
+:root.has-wall[data-wall="3"] { --wall-a: .72; }
+:root.has-wall body::before { background: linear-gradient(rgba(18, 9, 4, var(--wall-a)), rgba(18, 9, 4, var(--wall-a))), var(--wall) center / cover no-repeat; animation: none; }
+.wall-cap { margin: var(--space-3) 0 var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
