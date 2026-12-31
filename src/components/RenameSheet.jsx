@@ -19,8 +19,8 @@ export default function RenameSheet({ typeId, label, onSave, onClose }) {
   return (
     <Sheet title={t('renameSection')} onClose={onClose}>
       <div className="field">
-        <label htmlFor="section-name">{t('sectionName')}</label>
-        <input id="section-name" value={name} maxLength={60}
+        <label className="sr-only" htmlFor="section-name">{t('sectionName')}</label>
+        <input id="section-name" value={name} maxLength={60} placeholder={t('sectionName')}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && save()} />
         {builtIn && <div className="field-hint">{t('sectionNameHint')}</div>}

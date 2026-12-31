@@ -928,3 +928,39 @@ img.hero-logo, .lock-screen .lock-icon { animation: live-beat 3.2s ease-in-out i
 /* Отклик на нажатие. */
 .btn, .source-item, .settings-row, .section > .group-title, .folder-card, .form-chip { transition: transform .15s ease; }
 .btn:active, .source-item:active, .section > .group-title:active, .folder-card:active, .form-chip:active { transform: scale(.97); }
+
+/* ── Подписи внутри ячеек: исчезают при вводе ── */
+.sheet .field label.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sheet .field input, .sheet .field textarea, .sheet .type-picker-trigger, .sheet .date-field {
+  border-radius: 24px;
+  padding-left: 18px; padding-right: 18px;
+}
+.sheet .field { margin-bottom: var(--space-3); }
+
+/* Движения в окнах */
+.sheet .field { animation: live-rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.sheet .field:nth-child(2) { animation-delay: .04s; }
+.sheet .field:nth-child(3) { animation-delay: .08s; }
+.sheet .field:nth-child(4) { animation-delay: .12s; }
+.sheet .field:nth-child(5) { animation-delay: .16s; }
+.sheet .field:nth-child(6) { animation-delay: .2s; }
+.sheet .field:nth-child(n+7) { animation-delay: .24s; }
+.sheet .field input, .sheet .field textarea, .sheet .type-picker-trigger, .sheet .date-field {
+  transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s, border-color .25s;
+}
+.sheet .field input:focus, .sheet .field textarea:focus { transform: scale(1.02); box-shadow: 0 6px 16px rgba(78,37,25,.16); }
+.sheet .type-picker-trigger:active, .sheet .date-field:active { transform: scale(.97); }
+.sheet .field input::placeholder, .sheet .field textarea::placeholder { transition: opacity .25s, letter-spacing .25s; }
+.sheet .field input:focus::placeholder, .sheet .field textarea:focus::placeholder { opacity: .55; letter-spacing: .03em; }
+.form-chip.is-on { animation: chip-pop .35s cubic-bezier(.3,1.6,.5,1); }
+@keyframes chip-pop { from { transform: scale(.88); } to { transform: none; } }
+
+/* Отделы и вынесенные из них документы на странице человека */
+.screen-body > .main-list { animation: none; }
+.main-list > * { animation: live-rise .55s cubic-bezier(.22, 1, .36, 1) backwards; }
+.main-list > :nth-child(2) { animation-delay: .07s; }
+.main-list > :nth-child(3) { animation-delay: .14s; }
+.main-list > :nth-child(4) { animation-delay: .21s; }
+.main-list > :nth-child(n+5) { animation-delay: .28s; }
+.sortable-item.is-dragged > .section { box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .85); }
+.loose-doc { margin-bottom: var(--space-3); }

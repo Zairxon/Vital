@@ -59,6 +59,7 @@ export function DbProvider({ children }) {
       updatePerson: apply(model.updatePerson),
       removePerson: applyWithFiles(model.removePerson),
       movePerson: apply(model.movePerson),
+      reorderMain: apply(model.reorderMain),
       addDocument: apply(model.addDocument),
       updateDocument: apply(model.updateDocument),
       reorderDocuments: apply(model.reorderDocuments),

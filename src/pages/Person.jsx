@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../state/DbContext.jsx';
 import { documentsOf, foldersOf } from '../lib/model.js';
-import { groupByType } from '../lib/search.js';
+import { groupByType, mainLayout } from '../lib/search.js';
 import { sectionColor, personColor } from '../lib/sectionColor.js';
 import RenameSheet from '../components/RenameSheet.jsx';
 import SortableList from '../components/SortableList.jsx';
@@ -56,6 +56,40 @@ export default function Person() {
     docs.length === 0 ? tr('noDocs') : `${docs.length} ${documentWord(docs.length)}`
   }`;
 
+  const openDoc = (d) => navigate(`/doc/${d.id}`, { state: { autoOpen: true } });
+  const renderSection = (group) => (
+    <div key={group.typeId} className="section" style={sectionColor(group.typeId)}>
+      <div className="group-title" role="button" tabIndex={0} aria-expanded={isOpen(group.typeId)}
+        onClick={() => toggle(group.typeId)}>
+        {group.typeId === '__pinned'
+          ? <Icon name="star" size={13} filled />
+          : <DocIcon name={group.typeId} size={28} />}
+        <span className="group-label">{group.label}</span>
+        <span className="group-count">
+          {group.items.length + docs.filter((d) => group.folders.some((x) => x.id === d.folderId)).length}
+        </span>
+        {group.typeId !== '__pinned' && (
+          <button className="group-rename" onClick={(e) => { e.stopPropagation(); setRenaming(group); }} aria-label={t('renameSection')}>
+            <Icon name="edit" size={15} />
+          </button>
+        )}
+        {group.typeId !== '__pinned' && (
+          <button className="group-rename" onClick={(e) => { e.stopPropagation(); setNewFolder({ type: group.typeId }); }} aria-label={t('newFolder')}>
+            <Icon name="plus" size={15} />
+          </button>
+        )}
+      </div>
+      {isOpen(group.typeId) && (
+        <>
+          {group.folders.map((f) => <FolderCard key={f.id} folder={f} />)}
+          <SortableList items={group.items} onReorder={actions.reorderDocuments}>
+            {(doc) => <DocCard doc={doc} onOpen={openDoc} />}
+          </SortableList>
+        </>
+      )}
+    </div>
+  );
+
   // Кнопки «назад» здесь нет нарочно — с этого экрана уходят только жестом
   // (или системной кнопкой назад), это ловит BackButtonRouter в App.jsx.
   return (
@@ -90,38 +124,17 @@ export default function Person() {
         ) : (
           <>
           {groups.some((g) => g.items.length > 1 && isOpen(g.typeId)) && <div className="sort-hint">{t('sortHint')}</div>}
-          {groups.map((group) => (
-            <div key={group.typeId} className="section" style={sectionColor(group.typeId)}>
-              <div className="group-title" role="button" tabIndex={0} aria-expanded={isOpen(group.typeId)}
-                onClick={() => toggle(group.typeId)}>
-                {group.typeId === '__pinned'
-                  ? <Icon name="star" size={13} filled />
-                  : <DocIcon name={group.typeId} size={28} />}
-                <span className="group-label">{group.label}</span>
-                <span className="group-count">
-                  {group.items.length + docs.filter((d) => group.folders.some((x) => x.id === d.folderId)).length}
-                </span>
-                {group.typeId !== '__pinned' && (
-                  <button className="group-rename" onClick={(e) => { e.stopPropagation(); setRenaming(group); }} aria-label={t('renameSection')}>
-                    <Icon name="edit" size={15} />
-                  </button>
-                )}
-                {group.typeId !== '__pinned' && (
-                  <button className="group-rename" onClick={(e) => { e.stopPropagation(); setNewFolder({ type: group.typeId }); }} aria-label={t('newFolder')}>
-                    <Icon name="plus" size={15} />
-                  </button>
-                )}
-              </div>
-              {isOpen(group.typeId) && (
-                <>
-                  {group.folders.map((f) => <FolderCard key={f.id} folder={f} />)}
-                  <SortableList items={group.items} onReorder={actions.reorderDocuments}>
-                    {(doc) => <DocCard doc={doc} onOpen={(d) => navigate(`/doc/${d.id}`, { state: { autoOpen: true } })} />}
-                  </SortableList>
-                </>
-              )}
-            </div>
-          ))}
+          {groups.filter((g) => g.typeId === '__pinned').map(renderSection)}
+          <SortableList
+            className="main-list"
+            handle=".group-title, .loose-doc .doc-card"
+            items={mainLayout(groups, docs, person.mainOrder)}
+            onReorder={(ids) => actions.reorderMain(person.id, ids)}
+          >
+            {(item) => (item.group
+              ? renderSection(item.group)
+              : <div className="loose-doc"><DocCard doc={item.doc} onOpen={openDoc} /></div>)}
+          </SortableList>
           </>
         )}
       </div>

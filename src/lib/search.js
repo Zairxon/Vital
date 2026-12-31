@@ -49,7 +49,7 @@ export function groupByType(db, docs, folders = []) {
   // Документ из несуществующей папки остаётся виден в корне раздела.
   const folderIds = new Set(folders.map((f) => f.id));
   const inRoot = (d) => !d.folderId || !folderIds.has(d.folderId);
-  const rest = docs.filter((d) => !d.pinned && inRoot(d));
+  const rest = docs.filter((d) => !d.pinned && !d.onMain && inRoot(d));
   const roots = folders.filter((f) => !f.parentId);
   const order = [...DOC_TYPES.map((t) => t.id), ...(db.customTypes || []).map((t) => t.id)];
   const known = new Set(order);
@@ -75,6 +75,25 @@ export function groupByType(db, docs, folders = []) {
   }
 
   return groups;
+}
+
+/**
+ * Главный экран человека: отделы и документы, вынесенные из отделов, одним
+ * списком в порядке, который задал пользователь. Новое и ещё не расставленное
+ * стоит так: вынесенный документ — сверху, отдел — снизу.
+ */
+export function mainLayout(groups, docs, order = []) {
+  const items = [
+    ...sortDocuments(docs.filter((d) => d.onMain && !d.pinned)).map((doc) => ({ id: `doc:${doc.id}`, doc })),
+    ...groups.filter((g) => g.typeId !== PINNED_GROUP).map((group) => ({ id: `sec:${group.typeId}`, group })),
+  ];
+  const place = (item) => {
+    const i = order.indexOf(item.id);
+    if (i >= 0) return i;
+    // Только что вынесенный документ — наверх, иначе его не видно; новый отдел — в конец.
+    return item.doc ? -1 : order.length;
+  };
+  return items.sort((a, b) => place(a) - place(b));
 }
 
 export function peopleSorted(db) {

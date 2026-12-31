@@ -84,6 +84,11 @@ export function movePerson(db, id, delta) {
   return { ...db, people: renumber(moved) };
 }
 
+/** Порядок отделов и вынесенных документов на экране человека. */
+export function reorderMain(db, personId, ids) {
+  return { ...db, people: db.people.map((p) => (p.id === personId ? { ...p, mainOrder: ids } : p)) };
+}
+
 // ── Документы ──────────────────────────────────────────────────────────
 
 export function documentsOf(db, personId) {

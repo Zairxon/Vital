@@ -27,14 +27,14 @@ export default function PasswordSheet({ repeat, onSubmit, onClose }) {
     <Sheet title={repeat ? t('passwordTitle') : t('enterPassword')} onClose={onClose}>
       <form onSubmit={submit}>
         <div className="field">
-          <label className="field-label">{t('password')}</label>
-          <input className="input" type="password" autoFocus value={first}
+          <label className="sr-only">{t('password')}</label>
+          <input className="input" type="password" autoFocus value={first} placeholder={t('password')} aria-label={t('password')}
             onChange={(e) => { setFirst(e.target.value); setError(null); }} />
         </div>
         {repeat && (
           <div className="field">
-            <label className="field-label">{t('passwordRepeat')}</label>
-            <input className="input" type="password" value={second}
+            <label className="sr-only">{t('passwordRepeat')}</label>
+            <input className="input" type="password" value={second} placeholder={t('passwordRepeat')} aria-label={t('passwordRepeat')}
               onChange={(e) => { setSecond(e.target.value); setError(null); }} />
           </div>
         )}

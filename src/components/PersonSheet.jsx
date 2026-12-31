@@ -135,21 +135,21 @@ export default function PersonSheet({ person, docCount = 0, onSave, onRemove, on
       </div>
 
       <div className="field">
-        <label htmlFor="person-name">{tr('personName')}</label>
+        <label className="sr-only" htmlFor="person-name">{tr('personName')}</label>
         <input
           id="person-name"
           value={name}
           autoFocus
-          placeholder={tr('nameExample')}
+          placeholder={tr('personName')}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
       <div className="field">
-        <label htmlFor="person-relation">{tr('relation')}</label>
+        <label className="sr-only" htmlFor="person-relation">{tr('relation')}</label>
         <input
           id="person-relation"
           value={relation}
-          placeholder={tr('relationExample')}
+          placeholder={tr('relation')}
           onChange={(e) => setRelation(e.target.value)}
         />
       </div>

@@ -55,14 +55,14 @@ export default function FolderSheet({ db, folder, defaultType = 'other', askType
   return (
     <Sheet title={folder ? t('editFolder') : t('newFolder')} onClose={onClose}>
       <div className="field">
-        <label htmlFor="folder-name">{t('folderName')}</label>
-        <input id="folder-name" value={name} maxLength={60} autoFocus placeholder={t('folderPlaceholder')}
+        <label className="sr-only" htmlFor="folder-name">{t('folderName')}</label>
+        <input id="folder-name" value={name} maxLength={60} autoFocus placeholder={t('folderName')}
           onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
       </div>
 
       {askType && (
         <div className="field">
-          <label htmlFor="folder-type">{t('sectionLabel')}</label>
+          <label className="sr-only" htmlFor="folder-type">{t('sectionLabel')}</label>
           <button id="folder-type" type="button" className="type-picker-trigger" onClick={() => setPickingType(true)}>
             <span>{types.find((x) => x.id === type)?.label}</span>
             <Icon name="chevron" size={16} style={{ color: 'var(--text-hint)', transform: 'rotate(90deg)' }} />

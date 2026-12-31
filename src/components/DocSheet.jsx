@@ -251,7 +251,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       )}
 
       <div className="field">
-        <label htmlFor="doc-type-btn">{tr('docType')}</label>
+        <label className="sr-only" htmlFor="doc-type-btn">{tr('docType')}</label>
         <button
           id="doc-type-btn"
           type="button"
@@ -265,15 +265,15 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       {type === NEW_TYPE && (
         <div className="field">
-          <label htmlFor="doc-newtype">{tr('typeName')}</label>
-          <input id="doc-newtype" value={newType} placeholder={tr('typeExample')}
+          <label className="sr-only" htmlFor="doc-newtype">{tr('typeName')}</label>
+          <input id="doc-newtype" value={newType} placeholder={tr('typeName')}
             onChange={(e) => setNewType(e.target.value)} />
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="doc-title">{tr(form === 'card' ? 'cardTitle' : 'docName')}</label>
-        <input id="doc-title" value={title} placeholder={tr(form === 'card' ? 'cardTitleExample' : 'docNameExample')}
+        <label className="sr-only" htmlFor="doc-title">{tr(form === 'card' ? 'cardTitle' : 'docName')}</label>
+        <input id="doc-title" value={title} placeholder={tr(form === 'card' ? 'cardTitle' : 'docName')}
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 
@@ -301,10 +301,11 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       {FORMS[form].filter((key) => key !== 'issuedDate').map((key) => (
         <div className="field" key={key}>
-          <label htmlFor={`doc-${key}`}>{tr(labelKey(key))}</label>
+          <label className="sr-only" htmlFor={`doc-${key}`}>{tr(labelKey(key))}</label>
           <input id={`doc-${key}`} value={fields[key] || ''}
             inputMode={key === 'phone' ? 'tel' : NUMERIC.includes(key) ? 'numeric' : undefined}
-            placeholder={key === 'phone' ? '+998 __ ___ __ __' : key === 'cardExpiry' ? tr('cardExpiryHint') : undefined}
+            placeholder={key === 'phone' ? `${tr(labelKey(key))}: +998 __ ___ __ __`
+              : key === 'cardExpiry' ? `${tr(labelKey(key))} (${tr('cardExpiryHint')})` : tr(labelKey(key))}
             onChange={(e) => setField(key, FORMAT[key] ? FORMAT[key](e.target.value) : e.target.value)} />
           {key === 'phone' && phoneBad && <div className="field-error">{tr('phoneBad')}</div>}
           {key === 'cardExpiry' && cardDateBad && <div className="field-error">{tr('cardExpiryBad')}</div>}
@@ -313,10 +314,10 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       {form === 'doc' && (
         <div className="field">
-          <label htmlFor="doc-issued">{t('fIssuedDate')}</label>
+          <label className="sr-only" htmlFor="doc-issued">{t('fIssuedDate')}</label>
           <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
             <button id="doc-issued" type="button" className="date-field" onClick={() => setPickingIssued(true)}>
-              {fields.issuedDate ? formatIsoDate(fields.issuedDate) : <span className="date-placeholder">{t('pickDate')}</span>}
+              {fields.issuedDate ? formatIsoDate(fields.issuedDate) : <span className="date-placeholder">{t('fIssuedDate')}</span>}
             </button>
             {fields.issuedDate && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setField('issuedDate', '')} aria-label={t('delete')}>
@@ -328,7 +329,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
       )}
 
       <div className="field">
-        <label htmlFor="doc-note-0">{tr('notes')}</label>
+        <label className="sr-only" htmlFor="doc-note-0">{tr('notes')}</label>
         <SortableList
           handle=".note-grip"
           items={notes.map((text, i) => ({ id: String(i), text, i }))}
@@ -338,7 +339,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
             <div className="note-row">
               {notes.length > 1 && <span className="note-grip" aria-hidden="true">⠿</span>}
               <input id={`doc-note-${i}`} value={n}
-                placeholder={i === 0 ? tr('noteExample1') : tr('noteExample2')}
+                placeholder={i === 0 ? tr('notes') : tr('noteExample2')}
                 onChange={(e) => setNotes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} />
               {(notes.length > 1 || n) && (
                 <button type="button" className="icon-btn" aria-label={tr('removeNote')}
@@ -359,7 +360,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
 
       {form !== 'card' && (
         <div className="field">
-          <label htmlFor="doc-expiry">{tr('expiryTitle')}</label>
+          <label className="sr-only" htmlFor="doc-expiry">{tr('expiryTitle')}</label>
           <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
             <button
               id="doc-expiry"
@@ -367,7 +368,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
               className="date-field"
               onClick={() => setPickingDate(true)}
             >
-              {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">{tr('pickDate')}</span>}
+              {expiryDate ? formatIsoDate(expiryDate) : <span className="date-placeholder">{tr('expiryTitle')}</span>}
             </button>
             {expiryDate && (
               <button
