@@ -115,7 +115,7 @@ export default function Viewer() {
     setMoved(where);
   }
 
-  const fieldsText = fieldsAsNote(doc.fields, t);
+  const fieldsText = fieldsAsNote(doc.fields, t, doc.type);
 
   /** Реквизиты сообщением — чтобы отправить без фото. */
   async function shareAsText() {

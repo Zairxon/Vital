@@ -13,7 +13,7 @@ import ExpiryBadge from './ExpiryBadge.jsx';
 export function DocThumb({ doc }) {
   const first = doc.pages[0];
   if (!first) {
-    const form = formOf(doc.fields);
+    const form = formOf(doc.fields, doc.type);
     return (
       <div className="doc-thumb file-thumb">
         <DocIcon name={form === 'doc' ? doc.type : form} />
@@ -34,12 +34,12 @@ export default function DocCard({ doc, onOpen }) {
       <DocThumb doc={doc} />
       <div className="doc-info">
         <div className="doc-title">{doc.title}</div>
-        {(doc.pages.length > 0 || formOf(doc.fields) === 'doc') && (
+        {(doc.pages.length > 0 || formOf(doc.fields, doc.type) === 'doc') && (
           <div className="doc-meta">
             {doc.pages.length === 0 ? tr('noPages') : `${doc.pages.length} ${pageWord(doc.pages.length)}`}
           </div>
         )}
-        <CopyNotes note={cardNote(doc.fields, tr)} />
+        <CopyNotes note={cardNote(doc.fields, tr, doc.type)} />
         <CopyNotes note={doc.note} onReorder={(note) => actions.updateDocument(doc.id, { note })} />
         <ExpiryBadge expiryDate={doc.expiryDate} />
       </div>

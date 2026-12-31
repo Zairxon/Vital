@@ -6,33 +6,84 @@ export const FORMS = {
   company: ['orgName', 'address', 'ifut', 'stir', 'accountSum', 'accountUsd', 'bank', 'mfo', 'director', 'phone'],
 };
 
-/** Набор полей документа: обычный, банковская карта или реквизиты фирмы. */
-export function formOf(fields) {
+/** Поля обычного документа по его типу. Карта и фирма — в FORMS выше. */
+const TYPE_FIELDS = {
+  passport: ['number', 'pinfl', 'issuedBy', 'issuedDate'],
+  birth: ['number', 'pinfl', 'issuedBy', 'issuedDate'],
+  marriage: ['number', 'issuedBy', 'issuedDate'],
+  diploma: ['number', 'school', 'speciality', 'issuedDate'],
+  objectivka: [],
+  inn: ['number', 'issuedDate'],
+  military: ['number', 'issuedBy', 'issuedDate'],
+  medical: ['number', 'issuedBy', 'issuedDate'],
+  ecp: ['owner', 'pinfl'],
+};
+/** «Другое» и отделы, заведённые пользователем. */
+const OWN_FIELDS = ['number', 'issuedBy', 'issuedDate'];
+
+/** Что у обычного документа видно прямо на карточке в списке. */
+const CARD_KEYS = {
+  marriage: ['number', 'issuedDate'],
+  diploma: ['number', 'speciality'],
+  ecp: ['owner'],
+};
+
+const ALL_KEYS = [...new Set([...Object.values(TYPE_FIELDS), ...Object.values(FORMS)].flat())];
+
+/** У каких типов есть срок действия. У своих отделов и «Другого» — есть. */
+export function hasExpiry(type) {
+  return ['passport', 'medical', 'ecp', 'other'].includes(type) || !(type in TYPE_FIELDS || type in FORMS);
+}
+
+/**
+ * Набор полей документа: обычный, банковская карта или реквизиты фирмы.
+ * Задаёт его тип; в своих отделах помнится набор, выбранный раньше.
+ */
+export function formOf(fields, type) {
+  if (type === 'card' || type === 'company') return type;
   return FORMS[fields?.form] ? fields.form : 'doc';
 }
 
-export function labelKey(key) {
+const filled = (fields, key) => Boolean(String(fields?.[key] || '').trim());
+
+/** Поля типа и всё, что уже заполнено раньше: введённое не прячется. */
+export function formKeys(fields, type) {
+  const form = formOf(fields, type);
+  const own = form === 'doc' ? (TYPE_FIELDS[type] || OWN_FIELDS) : FORMS[form];
+  return [...own, ...ALL_KEYS.filter((k) => !own.includes(k) && filled(fields, k))];
+}
+
+export function labelKey(key, type) {
+  if (key === 'number' && type === 'inn') return 'fInnNumber';
+  if (key === 'pinfl' && type === 'ecp') return 'fInnPinfl';
+  if (key === 'issuedBy' && (type === 'birth' || type === 'marriage')) return 'fIssuedByNeuter';
+  if (key === 'issuedBy' && type === 'medical') return 'fIssuedByFem';
   return `f${key[0].toUpperCase()}${key.slice(1)}`;
 }
 
-/** Только заполненные поля выбранного набора. */
-export function filledFields(fields) {
-  return FORMS[formOf(fields)].filter((k) => String(fields?.[k] || '').trim()).map((k) => [k, String(fields[k]).trim()]);
+/** Только заполненные поля документа. */
+export function filledFields(fields, type) {
+  return formKeys(fields, type).filter((k) => filled(fields, k)).map((k) => [k, String(fields[k]).trim()]);
 }
 
 /**
  * Что видно прямо на карточке в списке (нажали — скопировали): у карты и
- * фирмы — все поля, у обычного документа только номер и ПИНФЛ.
+ * фирмы — все поля, у обычного документа — главные для его типа.
  */
-export function cardNote(fields, t) {
-  if (formOf(fields) !== 'doc') return fieldsAsNote(fields, t);
-  return fieldsAsNote({ number: fields?.number, pinfl: fields?.pinfl }, t);
+export function cardNote(fields, t, type) {
+  if (formOf(fields, type) !== 'doc') return fieldsAsNote(fields, t, type);
+  const keys = CARD_KEYS[type] || ['number', 'pinfl'];
+  return asNote(filledFields(fields, type).filter(([k]) => keys.includes(k)), t, type);
 }
 
 /** Строки «Название: значение» — нажатие копирует только значение. */
-export function fieldsAsNote(fields, t) {
-  return filledFields(fields)
-    .map(([k, v]) => `${t(labelKey(k))}: ${k === 'issuedDate' ? v.slice(0, 10).split('-').reverse().join('.') : v}`)
+export function fieldsAsNote(fields, t, type) {
+  return asNote(filledFields(fields, type), t, type);
+}
+
+function asNote(entries, t, type) {
+  return entries
+    .map(([k, v]) => `${t(labelKey(k, type))}: ${k === 'issuedDate' ? v.slice(0, 10).split('-').reverse().join('.') : v}`)
     .join('\n');
 }
 

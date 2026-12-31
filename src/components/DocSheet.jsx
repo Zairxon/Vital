@@ -14,7 +14,7 @@ import { isKeyFile } from '../lib/openers.js';
 import { takePhoto, pickFromGallery } from '../lib/pick.js';
 import { PAGE_KINDS } from '../lib/constants.js';
 import {
-  FORMS, formOf, labelKey, formatCardNumber, formatCardExpiry, cardExpiryDate,
+  formOf, formKeys, hasExpiry, labelKey, formatCardNumber, formatCardExpiry, cardExpiryDate,
   formatPhone, isPhoneValid, fieldsFromNotes,
 } from '../lib/fields.js';
 
@@ -47,7 +47,9 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   const [fields, setFields] = useState(() => (doc
     ? { ...(doc.fields || {}) }
     : { form: defaultForm || formByType(defaultType) }));
-  const form = formOf(fields);
+  const form = formOf(fields, type);
+  // Поля, заполненные до открытия окна, не исчезают, даже если их стереть.
+  const keys = [...new Set([...formKeys(fields, type), ...formKeys(doc?.fields, type)])];
   const [pickingIssued, setPickingIssued] = useState(false);
   const setField = (key, value) => setFields((prev) => ({ ...prev, [key]: value }));
   const [pages, setPages] = useState(() => [
@@ -194,7 +196,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
               className={`type-picker-row ${type === t.id ? 'is-selected' : ''}`}
               onClick={() => {
                 setType(t.id);
-                if (formByType(t.id) !== 'doc') setField('form', t.id);
+                if (t.id !== type) setField('form', formByType(t.id));
                 setPickingType(false);
               }}
             >
@@ -277,42 +279,31 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
           onChange={(e) => setTitle(e.target.value)} />
       </div>
 
-      <div className="field">
-        <label>{tr('formTitle')}</label>
-        <div className="form-chips">
-          {['doc', 'card', 'company'].map((id) => (
-            <button key={id} type="button" className={`form-chip ${form === id ? 'is-on' : ''}`}
-              onClick={() => setField('form', id)}>
-              {tr(`form_${id}`)}
-            </button>
-          ))}
-        </div>
-        {form !== 'doc' && fieldsFromNotes(fields, notes).notes.length < notes.length && (
-          <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 'var(--space-2)' }}
-            onClick={() => {
-              const moved = fieldsFromNotes(fields, notes);
-              setFields(moved.fields);
-              setNotes(moved.notes.length ? moved.notes : ['']);
-            }}>
-            {tr('fromNotes')}
-          </button>
-        )}
-      </div>
+      {form !== 'doc' && fieldsFromNotes(fields, notes).notes.length < notes.length && (
+        <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 'var(--space-2)' }}
+          onClick={() => {
+            const moved = fieldsFromNotes(fields, notes);
+            setFields(moved.fields);
+            setNotes(moved.notes.length ? moved.notes : ['']);
+          }}>
+          {tr('fromNotes')}
+        </button>
+      )}
 
-      {FORMS[form].filter((key) => key !== 'issuedDate').map((key) => (
+      {keys.filter((key) => key !== 'issuedDate').map((key) => (
         <div className="field" key={key}>
-          <label className="sr-only" htmlFor={`doc-${key}`}>{tr(labelKey(key))}</label>
+          <label className="sr-only" htmlFor={`doc-${key}`}>{tr(labelKey(key, type))}</label>
           <input id={`doc-${key}`} value={fields[key] || ''}
             inputMode={key === 'phone' ? 'tel' : NUMERIC.includes(key) ? 'numeric' : undefined}
-            placeholder={key === 'phone' ? `${tr(labelKey(key))}: +998 __ ___ __ __`
-              : key === 'cardExpiry' ? `${tr(labelKey(key))} (${tr('cardExpiryHint')})` : tr(labelKey(key))}
+            placeholder={key === 'phone' ? `${tr(labelKey(key, type))}: +998 __ ___ __ __`
+              : key === 'cardExpiry' ? `${tr(labelKey(key, type))} (${tr('cardExpiryHint')})` : tr(labelKey(key, type))}
             onChange={(e) => setField(key, FORMAT[key] ? FORMAT[key](e.target.value) : e.target.value)} />
           {key === 'phone' && phoneBad && <div className="field-error">{tr('phoneBad')}</div>}
           {key === 'cardExpiry' && cardDateBad && <div className="field-error">{tr('cardExpiryBad')}</div>}
         </div>
       ))}
 
-      {form === 'doc' && (
+      {keys.includes('issuedDate') && (
         <div className="field">
           <label className="sr-only" htmlFor="doc-issued">{t('fIssuedDate')}</label>
           <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
@@ -358,7 +349,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
         <div className="field-hint">{tr('noteHint')}</div>
       </div>
 
-      {form !== 'card' && (
+      {form !== 'card' && (hasExpiry(type) || expiryDate) && (
         <div className="field">
           <label className="sr-only" htmlFor="doc-expiry">{tr('expiryTitle')}</label>
           <div style={{ display: 'flex', gap: 'var(--space-2)' }}>

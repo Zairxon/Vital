@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatCardNumber, formatCardExpiry, cardExpiryDate, formatPhone, isPhoneValid,
-  fieldsFromNotes, cardNote, filledFields,
+  fieldsFromNotes, cardNote, filledFields, formKeys, hasExpiry,
 } from '../fields.js';
 import { noteValue } from '../clipboard.js';
 
@@ -39,6 +39,20 @@ describe('карты и реквизиты', () => {
     const t = (k) => k;
     expect(cardNote({ form: 'company', bank: 'B', mfo: '1' }, t)).toBe('fBank: B\nfMfo: 1');
     expect(cardNote({ number: 'AA', issuedBy: 'IIB' }, t)).toBe('fNumber: AA');
-    expect(filledFields({ form: 'card', number: 'AA' })).toEqual([]);
+    // Заполненное раньше не пропадает, даже если у типа такого поля нет.
+    expect(filledFields({ form: 'card', number: 'AA' })).toEqual([['number', 'AA']]);
+  });
+
+  it('у каждого типа свои поля', () => {
+    const t = (k) => k;
+    expect(formKeys({}, 'diploma')).toEqual(['number', 'school', 'speciality', 'issuedDate']);
+    expect(formKeys({}, 'objectivka')).toEqual([]);
+    expect(formKeys({}, 'company')).toContain('stir');
+    expect(formKeys({ form: 'company' }, 'c_custom')).toContain('stir');
+    expect(cardNote({ number: '123' }, t, 'inn')).toBe('fInnNumber: 123');
+    expect(cardNote({ owner: 'A', pinfl: '1' }, t, 'ecp')).toBe('fOwner: A');
+    expect(hasExpiry('passport')).toBe(true);
+    expect(hasExpiry('diploma')).toBe(false);
+    expect(hasExpiry('c_custom')).toBe(true);
   });
 });
