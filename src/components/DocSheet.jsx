@@ -33,7 +33,7 @@ export function kindOf(mime) {
  * Создание и редактирование документа. Байты пишутся на диск только при
  * сохранении — если модалку закрыли, на диске не остаётся мусора.
  */
-export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, defaultForm = null, onCreate, onUpdate, onRemove, onAddType, onClose }) {
+export default function DocSheet({ db, doc, picked = [], startWithConfirm = false, defaultType = null, startPickingType = false, onCreate, onUpdate, onRemove, onAddType, onClose }) {
   const { t } = useI18n();
   const keyName = picked.find((p) => isKeyFile(p.name))?.name || '';
   const [title, setTitle] = useState(doc?.title || keyName);
@@ -46,7 +46,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   const [expiryDate, setExpiryDate] = useState(doc?.expiryDate || '');
   const [fields, setFields] = useState(() => (doc
     ? { ...(doc.fields || {}) }
-    : { form: defaultForm || formByType(defaultType) }));
+    : { form: formByType(defaultType) }));
   const form = formOf(fields, type);
   // Поля, заполненные до открытия окна, не исчезают, даже если их стереть.
   const keys = [...new Set([...formKeys(fields, type), ...formKeys(doc?.fields, type)])];
@@ -59,7 +59,7 @@ export default function DocSheet({ db, doc, picked = [], startWithConfirm = fals
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [confirming, setConfirming] = useState(startWithConfirm);
-  const [pickingType, setPickingType] = useState(false);
+  const [pickingType, setPickingType] = useState(startPickingType);
   const [pickingDate, setPickingDate] = useState(false);
 
   // Ссылки на превью освобождаются один раз при закрытии модалки: если

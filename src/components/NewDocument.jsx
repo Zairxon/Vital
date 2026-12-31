@@ -18,13 +18,13 @@ export default function NewDocument({ personId, type = null, folderId = null, on
   const [started, setStarted] = useState(false); // источник выбран, AddSheet не нужен
   const startedRef = useRef(false);
 
-  const [form, setForm] = useState(null);
+  const [manual, setManual] = useState(false);
 
   async function pick(source) {
     startedRef.current = true;
     setStarted(true);
-    if (source === 'card' || source === 'company') { // только данные, без файла
-      setForm(source);
+    if (source === 'manual') { // только данные, без файла
+      setManual(true);
       setDraft([]);
       return;
     }
@@ -62,8 +62,9 @@ export default function NewDocument({ personId, type = null, folderId = null, on
       <DocSheet
         db={db}
         picked={draft}
-        defaultType={type || form}
-        defaultForm={form}
+        defaultType={type}
+        // Раздел не задан — сначала выбрать тип из списка.
+        startPickingType={manual && !type}
         onCreate={(data) => actions.addDocument({
           personId,
           ...data,

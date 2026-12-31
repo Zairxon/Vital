@@ -11,8 +11,7 @@ export default function AddSheet({ onPick, onClose, allowFiles = true }) {
     { id: 'camera', icon: 'camera', label: t('srcCamera'), hint: t('srcCameraHint') },
     { id: 'gallery', icon: 'image', label: t('srcGallery'), hint: t('srcGalleryHint') },
     { id: 'file', icon: 'file', label: t('srcFile'), hint: t('srcFileHint'), disabled: !allowFiles },
-    { id: 'card', icon: 'card', label: t('type_card'), hint: t('noFileHint') },
-    { id: 'company', icon: 'company', label: t('type_company'), hint: t('noFileHint') },
+    { id: 'manual', icon: 'card', label: t('srcManual'), hint: t('srcManualHint') },
   ];
 
   return (
